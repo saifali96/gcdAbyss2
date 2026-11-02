@@ -344,9 +344,14 @@ within a few cm; visual size changes hang off the gameplay joints.
 onto the first slab lands at y=1.0, walking into its side is blocked, dropping above it clears the
 box, a pit fall returns to the spawn at 150/160 HP.
 
-**Open / next:** course visuals are deliberately blocky; next pass can use carved/crisp glyph
-materials, add a checkpoint/start marker and tune the jump distances against the 1.0 → 1.7 → 2.15 m
-steps.
+**Follow-up (same session):** course art / checkpoint pass — platforms now use the carved-glyph
+stone material, a flat carved start pad marks the course entrance, and the start pad + each slab are
+checkpoints (the last one becomes the pit-respawn point and logs once). Verified in-browser at LOW
+quality: start checkpoint logs, landing on the first slab at y=1.0, side collision blocks, pit fall
+returns to safety at 150/160 HP.
+
+**Open / next:** tune the jump distances against the 1.0 → 1.7 → 2.15 m steps and decide whether the
+course should stay in the main world or move behind a `?platform` zone toggle.
 
 ---
 

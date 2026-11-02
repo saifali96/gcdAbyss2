@@ -149,6 +149,7 @@ export class Player {
     this.jumpBufferT = 0;
     this.coyoteT = TUNE.jump.coyote;
     this._safe = { x: this.position.x, y: 0, z: this.position.z }; // last grounded point (platform/hole respawn)
+    this.checkpoint = -1; // last activated course checkpoint
     this.healApplied = false;
     this.burnT = 0;
     this.burnAcc = 0;
@@ -411,6 +412,7 @@ export class Player {
     this._safe.x = this.position.x;
     this._safe.y = 0;
     this._safe.z = this.position.z;
+    this.checkpoint = -1;
     this.yaw = Math.PI;
     this.object3d.rotation.y = this.yaw;
     this.hp = this.maxHp;
@@ -1923,6 +1925,17 @@ export class Player {
       this._safe.x = p.x;
       this._safe.y = p.y;
       this._safe.z = p.z;
+      const cp = this.game.world?.checkpointAt?.(p.x, p.z, p.y);
+      if (cp) {
+        this._safe.x = cp.x;
+        this._safe.y = cp.y;
+        this._safe.z = cp.z;
+        if (cp.id !== this.checkpoint) {
+          this.checkpoint = cp.id;
+          this.game.hud?.log?.(`Checkpoint: ${cp.label}.`, 'system');
+          this.fx.dust(cp.x, cp.z, 10, 0.9, cp.y + 0.08);
+        }
+      }
     } else {
       const g = this.vy > 0 && this.jumpHeld ? TUNE.jump.gravity : TUNE.jump.fallGravity;
       this.vy = Math.max(-TUNE.jump.maxFall, this.vy - g * dt);

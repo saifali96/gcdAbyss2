@@ -784,6 +784,13 @@ async function scenarioPlatform() {
   assert(p.hp === hp0 - 10, `pit fall costs 10 HP (${hp0} → ${p.hp})`);
   assert(Math.hypot(p.position.x - 22, p.position.z - 22) < 0.1 && p.position.y === 0, 'pit fall returns to the last safe ground');
   assert(p.grounded && p.alive, 'pit fall recovers grounded and alive');
+
+  // Checkpoints snap the safe point to their centre and log only on first activation.
+  const cp = { id: 7, x: 22, y: 0, z: 22, label: 'Test checkpoint' };
+  game.world.checkpointAt = () => cp;
+  run(G, 0.1, { passive: true });
+  assert(p.checkpoint === 7 && p._safe.x === 22 && p._safe.z === 22, 'checkpoint activates and becomes the safe point');
+  delete game.world.checkpointAt;
   return G;
 }
 

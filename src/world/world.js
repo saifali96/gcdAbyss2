@@ -82,6 +82,11 @@ export class World {
     return this.course ? this.course.groundHeightAt(x, z, fromY) : 0;
   }
 
+  /** Course checkpoint under a grounded hero, or null. */
+  checkpointAt(x, z, y) {
+    return this.course?.checkpointAt?.(x, z, y) ?? null;
+  }
+
   setPusher(slot, x, y, z, radius) {
     const p = this.game.U.uPushers.value[slot];
     if (p) p.set(x, y, z, radius);

@@ -125,9 +125,9 @@ Three pieces of work since 0.4.0:
   `player:jump` and `player:land` events and procedural audio cues.
 - `world.groundHeightAt(x, z, fromY)` and `world.setPusher` now receives the player's height:
   the vertical hook for platforms and holes.
-- **Platform course** east of the bonfire: a low hurdle, two pits and three rising stone
-  slabs, with height-aware box colliders, grass/ground holes and fall recovery (10 HP, last safe
-  ground).
+- **Platform course** east of the bonfire: a carved start pad, a low hurdle, two pits and three
+  rising stone slabs, with height-aware box colliders, grass/ground holes and fall recovery (10 HP).
+  The start pad and each slab are checkpoints; falling returns to the last checkpoint.
 
 ### Changed
 - **Dodge is now C** (standing = backstep, moving = roll); Space is jump. Touch controls gain a

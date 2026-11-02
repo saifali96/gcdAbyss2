@@ -65,9 +65,9 @@ breaks, crits land. Below half health it ignites, roars a shock ring, gets faste
 
 ## Platform course (prototype)
 East of the bonfire is a small traversal course: a low hurdle, two pits and three rising stone
-slabs. Jump with **Space** (hold for height); **C** is still the combat dodge. Falling into a pit
-returns you to the last safe ground at the cost of 10 HP. This is the first test of the height-aware
-platform layer; checkpoints and a full platformer zone come later.
+slabs. Jump with **Space** (hold for height); **C** is still the combat dodge. The start pad and
+each slab are checkpoints; falling into a pit returns you to the last one at the cost of 10 HP.
+This is the first test of the height-aware platform layer; a full platformer zone comes later.
 
 ## The Lab (debug mode)
 `?lab` in the URL or **F1** (or the floating **LAB** button at the top, on phones) opens the Lab: trigger any ability (1–9), loop abilities, jump to phase 2,

@@ -129,7 +129,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` planned
 - [x] Jump: vertical motion, variable height, coyote time, jump buffer, airborne animation
 - [x] Height-aware colliders: jump over low obstacles, platforms with tops, holes / falling
 - [x] A small platform test course (raised slabs, gap, respawn)
-- [ ] Course art pass: carved/crisp glyph materials, start marker, checkpoints
+- [x] Course art pass: carved glyph materials, start pad, checkpoints
 - [ ] Full platformer zone / camera and gap-readability tuning
 
 ## M2 — RPG foundations (v0.3)
