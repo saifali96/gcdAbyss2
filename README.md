@@ -63,11 +63,13 @@ Walk north from the bonfire into the stone circle and the wyrm wakes. Every atta
 Every tell flashes ~0.35 s before impact. Parries and hits fill the wyrm's gold posture bar; when it
 breaks, crits land. Below half health it ignites, roars a shock ring, gets faster and starts leaping.
 
-## Platform course (prototype)
-East of the bonfire is a small traversal course: a low hurdle, two pits and three rising stone
-slabs. Jump with **Space** (hold for height); **C** is still the combat dodge. The start pad and
-each slab are checkpoints; falling into a pit returns you to the last one at the cost of 10 HP.
-This is the first test of the height-aware platform layer; a full platformer zone comes later.
+## Platform world (prototype)
+Open **http://localhost:5173/?platform** (or append `?world=platform`) for the standalone traversal
+world. It has its own ground, grass, carved start pad, low hurdle, two pits and three rising stone
+slabs; the boss arena is not built. Jump with **Space** (hold for height); **C** is still the combat
+dodge. The start pad and each slab are checkpoints; falling into a pit returns you to the last one at
+the cost of 10 HP. This is the first test of the height-aware platform layer; a full platformer zone
+comes later.
 
 ## The Lab (debug mode)
 `?lab` in the URL or **F1** (or the floating **LAB** button at the top, on phones) opens the Lab: trigger any ability (1–9), loop abilities, jump to phase 2,

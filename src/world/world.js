@@ -21,25 +21,35 @@ export class World {
   constructor(game) {
     this.game = game;
     const U = game.U;
+    const platform = game.mode === 'platform';
+    this.platform = platform;
     this.colliders = new Colliders();
-    this.forest = createForest(U, this.colliders);
-    game.scene.add(this.forest.group);
-    // traversal course: platform boxes + holes (see course.js). It is built before the ground so
-    // the ground shader can cut the pits, and before grass so the meadow mask can clear them.
-    this.course = createCourse(U, this.colliders);
-    game.scene.add(this.course.group);
-    this.ground = createGround(U, this.course.holes);
+
+    // Default: the boss arena (forest, stones, bonfire, nest) with no course.
+    // `?platform`: a standalone traversal world — ground, grass and the course, no dragon props.
+    if (!platform) {
+      this.forest = createForest(U, this.colliders);
+      game.scene.add(this.forest.group);
+    }
+    this.course = platform ? createCourse(U, this.colliders) : null;
+    if (this.course) game.scene.add(this.course.group);
+    this.ground = createGround(U, this.course?.holes ?? []);
     game.scene.add(this.ground);
     this.scorch = new Scorch(U, game);
+
     const extent = 150;
-    const baseDensity = meadowDensity(this.colliders, this.forest.treeSpots, this.forest.bare, extent, this.forest.slabs);
-    const density = (x, z) => (this.course.grassMask(x, z) ? baseDensity(x, z) : 0);
+    const baseDensity = platform
+      ? meadowDensity(this.colliders, [], [], extent, [])
+      : meadowDensity(this.colliders, this.forest.treeSpots, this.forest.bare, extent, this.forest.slabs);
+    const density = this.course
+      ? (x, z) => (this.course.grassMask(x, z) ? baseDensity(x, z) : 0)
+      : baseDensity;
     const q = CONFIG.quality[CONFIG.quality.length - 1];
     this.grass = createGrass(U, { count: q.grass, extent, density, height: meadowHeight });
     game.scene.add(this.grass.mesh);
-    this.atmosphere = new Atmosphere(game, this.forest);
-    this.bonfire = this.forest.bonfire;
-    this.nest = this.forest.nest;
+    this.atmosphere = platform ? null : new Atmosphere(game, this.forest);
+    this.bonfire = this.forest?.bonfire ?? null;
+    this.nest = this.forest?.nest ?? null;
     this._gust = { x: 0, z: 0, strength: 0, radius: 1 };
     this._hidden = null; // saved `visible` flags while world.debug.setVisible(false) holds
 
@@ -111,6 +121,6 @@ export class World {
     if (g.strength < 0.01) g.strength = 0;
     this.game.U.uGust.value.set(g.x, g.z, g.strength, g.radius);
     this.scorch.update(dt);
-    if (this._hidden === null) this.atmosphere.update(dt);
+    if (this._hidden === null) this.atmosphere?.update(dt);
   }
 }

@@ -33,6 +33,19 @@ const TITLE_KEYS = [
   '[F1] lab',
 ];
 
+// the traversal world has no fight loop: a shorter reference list
+const TITLE_PLATFORM = [
+  '[WASD] move',
+  '[Mouse] aim',
+  '[Space] jump · hold: high',
+  '[C] dodge',
+  '[Shift] sprint',
+  '[Esc] pause',
+  '[H] help',
+  '[M] mute',
+  '[F1] lab',
+];
+
 // the same list for the touch controls (src/ui/touch.js); shown instead on touch devices
 const TITLE_TOUCH = [
   '[STICK] move · rim: sprint',
@@ -46,21 +59,33 @@ const TITLE_TOUCH = [
   '[PINCH] zoom',
 ];
 
+const TITLE_TOUCH_PLATFORM = [
+  '[STICK] move · rim: sprint',
+  '[JUMP] tap · hold: high',
+  '[DODGE] roll',
+  '[||] pause',
+  '[PINCH] zoom',
+];
+
 export class TitleScreen {
-  constructor(parent, visible) {
+  constructor(parent, visible, game = null) {
     this.root = el('div', 'ab-title', null, parent);
     const inner = el('div', 'ab-title-inner', null, this.root);
     inner.style.cssText = 'display:flex;flex-direction:column;align-items:center';
     this.logo = el('pre', 'ab-logo', LOGO.join('\n'), inner);
     el('div', 'ab-title-rule', '◆', inner);
-    el('div', 'ab-title-sub', 'an ASCII action RPG  ·  demo: the Cinder Wyrm', inner);
+    const subtitle = game?.mode === 'platform'
+      ? 'an ASCII action RPG  ·  demo: the Broken Steps'
+      : 'an ASCII action RPG  ·  demo: the Cinder Wyrm';
+    el('div', 'ab-title-sub', subtitle, inner);
     el('div', 'ab-press kb-only', 'PRESS ANY KEY', inner);
     el('div', 'ab-press tp-only', 'TAP TO BEGIN', inner);
+    const platform = game?.mode === 'platform';
     const ctrl = el('div', 'ab-title-ctrl kb-only', null, inner);
-    for (const item of TITLE_KEYS) fillKeyText(el('span', 'item', null, ctrl), item);
+    for (const item of platform ? TITLE_PLATFORM : TITLE_KEYS) fillKeyText(el('span', 'item', null, ctrl), item);
     const tctrl = el('div', 'ab-title-ctrl tp-only', null, inner);
-    for (const item of TITLE_TOUCH) fillKeyText(el('span', 'item', null, tctrl), item);
-    tellLegend(inner).classList.add('title');
+    for (const item of platform ? TITLE_TOUCH_PLATFORM : TITLE_TOUCH) fillKeyText(el('span', 'item', null, tctrl), item);
+    if (!platform) tellLegend(inner).classList.add('title');
     el('div', 'ab-credit', "art direction inspired by @Ansenjeo's ASCII MMORPG  ·  prototype v0.4", this.root);
 
     // shimmer: a sweeping column of '▓' plus a few random '▒' over the solid blocks
@@ -144,7 +169,7 @@ export class PauseMenu {
       this.fullVal = el('span', 'v', '', this.btnFull);
     }
     el('div', 'ab-sep', null, panel);
-    controlsGrid(panel).classList.add('kb-only');
+    controlsGrid(panel, game.mode).classList.add('kb-only');
     touchGrid(panel).classList.add('tp-only');
     tellLegend(panel);
     this.on = false;
@@ -194,14 +219,16 @@ function toggleFullscreen() {
 }
 
 export class HelpPanel {
-  constructor(parent) {
+  constructor(parent, game = null) {
     this.root = el('div', 'ab-help ab-panel', null, parent);
     const head = el('div', 'ab-help-title', null, this.root);
     el('span', '', 'CONTROLS', head);
     fillKeyText(el('span', '', null, head), '[H] close');
-    controlsGrid(this.root);
-    el('div', 'ab-help-sub', 'ATTACK TELLS', this.root);
-    tellLegend(this.root);
+    controlsGrid(this.root, game?.mode);
+    if (game?.mode !== 'platform') {
+      el('div', 'ab-help-sub', 'ATTACK TELLS', this.root);
+      tellLegend(this.root);
+    }
     this.on = false;
   }
 

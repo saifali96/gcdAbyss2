@@ -57,7 +57,8 @@ hazards (`dragon.hazards.update`, guarded).
 | `lights` | `add({x,y,z,color:[r,g,b],intensity,radius,life,fade,fadeIn,flicker})` → light (mutable `x,y,z`, `.set()`, `.kill()`) |
 | `fx.add` / `fx.alpha` | glyph particles, additive-HDR / alpha-blended. `spawn({x,y,z,vx,vy,vz,life,size,sizeEnd,glyph,color,colorEnd,alpha,alphaEnd,gravity,drag,spin,rot,flicker,stretch})`. `glyph`: char, string of chars (random pick) or atlas index. |
 | `world` | `resolve(pos, radius, bound)` height-aware circle/box collision (a body above a box top clears it; `pos.y` is the foot height); `groundHeightAt(x, z, fromY)` ground / platform top, `null` over a hole; `checkpointAt(x, z, y)` course checkpoint or null; `colliders.addBox(x,z,hx,hz,top,base,tag)`; `setPusher(slot, x, y, z, r)` grass trample (slot 0 = player, 1–9 = dragon; y > 1.5 = airborne, ignored); `clearPushers(from, to)`; `gust(x, z, strength 0..2, radius)`; `scorch.burnCircle(x, z, r, burn 0..1, heat 0..1)`, `scorch.reset()`; `colliders.blocked(ax,az,bx,bz)`; `setGrassQuality(count)` (instanced grass blades drawn; main.js applies the quality preset); `course { platforms, holes, checkpoints }`, `bonfire {x,z}`; `nest {x,z}`; `atmosphere.setBonfireLit(bool)`; Lab only: `debug.setVisible(bool)` hides / restores the environment (ground, grass, forest group = trees, stones, flagstones, nest bones, bonfire; course; atmosphere paused and in-flight particles in `fx.*` dropped; the exact previous `visible` flags come back; lights, scorch and colliders untouched), `debug.visible` |
-| `player`, `dragon`, `hud`, `audio`, `flow`, `lab` | the modules below |
+| `player`, `dragon`, `hud`, `audio`, `flow`, `lab` | the modules below. `dragon` is `null` in platform mode. |
+| `mode` | `'boss'` (default) or `'platform'` (`?platform` / `?world=platform`): the standalone traversal world |
 | `state` | owned by flow: `'title' | 'explore' | 'bossIntro' | 'boss' | 'dead' | 'victory' | 'paused'` |
 | `time`, `realTime`, `dt`, `realDt`, `timeScale`, `fps` | clocks |
 | `settings` | `{ quality: 0..2, showFps: bool }`; `applyQuality()` re-applies. Touch devices start on `CONFIG.defaultQualityTouch` (LOW) unless the player picked one. |
@@ -971,6 +972,8 @@ timings are the real device's):
 | the HUD prompt | `Key<letter>` from its `[E]` / `[R]` token | rest at the bonfire / fight again |
 | a bare-screen tap on title / death | `Mouse0` | "press any key" |
 | two bare-screen fingers in play | `cameraRig.zoom` | pinch (distance × start / now) |
+
+In `?platform` mode the touch layer builds only JUMP, DODGE and pause (no attack / block / flask / lock).
 
 **Aim** (`game.mouseGround`, each frame in `explore` / `bossIntro` / `boss`): with the dragon
 targetable and within `CONFIG.touch.autoAimRange` (32 m) it is the dragon's lock point (attacks,

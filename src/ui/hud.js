@@ -43,10 +43,10 @@ export class Hud {
     this.calls = new Callouts(game, this.root, this.proj);
     this.bannerUi = new Banner(this.root);
     this.statsUi = new StatsPanel(this.root);
-    this.help = new HelpPanel(this.root);
+    this.help = new HelpPanel(this.root, game);
     const hint = el('div', 'ab-hint ab-play kb-only', null, this.root);
     fillKeyText(hint, '[H] help  [Esc] pause');
-    this.titleUi = new TitleScreen(this.root, (game.state || 'title') === 'title');
+    this.titleUi = new TitleScreen(this.root, (game.state || 'title') === 'title', game);
     this.pauseUi = new PauseMenu(game, this.root);
     this.feed = new CombatFeed(game, this);
     this._ghostAt = -10;

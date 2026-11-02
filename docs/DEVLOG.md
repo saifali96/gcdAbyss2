@@ -323,6 +323,30 @@ within a few cm; visual size changes hang off the gameplay joints.
   compare) live in the session scratchpad; move them into the repo.
 - **Next:** the owner reviews PR #4's preview; on approval, merge and release.
 
+## 2026-11-03 — Session 4e: the Broken Steps world
+**Goal:** separate the traversal course from the boss arena into its own world.
+
+**Done:**
+- `?platform` (or `?world=platform`) boots a standalone **platform** world; the default URL is the
+  original boss arena with no course.
+- Platform mode builds ground + grass + course only (no forest, stones, bonfire, nest or Dragon);
+  `game.dragon` is `null`, so the boss HUD, lock-on and boss camera are inert. This also removes the
+  dragon's ~194 meshes and draw calls from the platform build.
+- Platform spawn is the start pad (`CONFIG.world.platformSpawn`); title camera frames the course,
+  title subtitle becomes "demo: the Broken Steps", area banner / minimap label / HUD logs use the
+  new area, and retry returns to the course.
+- `World` now supports both layouts from the same module; `course` is only created in platform mode.
+- Docs/URLs updated.
+
+**Verification:** `npm test` ALL PASSED; browser `?platform` starts on the carved start pad,
+checkpoint 0 activates, course/holes render, no dragon/boss UI, 0 console errors. Default `?`
+shows the boss arena with no course.
+
+**Open / next:** camera framing/distance for platform mode, a real level layout beyond the test
+course, and deciding whether platform mode keeps combat controls/HUD.
+
+---
+
 ## 2026-11-03 — Session 4d: platform foundation
 **Goal:** make the jump physical: platforms you can land on, obstacles you can clear and pits you fall into.
 

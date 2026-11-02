@@ -15,7 +15,7 @@ export class Minimap {
   constructor(game, parent) {
     this.game = game;
     this.root = el('div', 'ab-map ab-panel ab-play', null, parent);
-    el('div', 'ab-map-zone', 'CINDERWOOD HOLLOW', this.root);
+    el('div', 'ab-map-zone', game?.mode === 'platform' ? 'THE BROKEN STEPS' : 'CINDERWOOD HOLLOW', this.root);
     this.canvas = el('canvas', '', null, this.root);
     this.dpr = Math.min(2, Math.max(1, num(window.devicePixelRatio, 1)));
     this.canvas.width = this.canvas.height = Math.round(SIZE * this.dpr);
@@ -117,6 +117,20 @@ export class Minimap {
       c.moveTo(0, v);
       c.lineTo(SIZE, v);
       c.stroke();
+    }
+    // traversal course: slab footprints + pits
+    const course = g.world?.course;
+    if (course) {
+      c.fillStyle = 'rgba(126, 132, 146, 0.62)';
+      for (const p of course.platforms) {
+        c.fillRect(C + (p.x - p.hx) * s, C + (p.z - p.hz) * s, p.hx * 2 * s, p.hz * 2 * s);
+      }
+      c.fillStyle = '#040609';
+      for (const h of course.holes) {
+        c.beginPath();
+        c.arc(C + h.x * s, C + h.z * s, Math.max(1.5, h.r * s), 0, TAU);
+        c.fill();
+      }
     }
     // canopies (overlapping translucent blobs read as a forest mass)
     const spots = g.world?.forest?.treeSpots;

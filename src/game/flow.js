@@ -21,6 +21,7 @@ const NON_DISMISS = new Set(['KeyM', 'KeyH', 'Escape', 'Backquote', 'ContextMenu
 const NON_DISMISS_RE = /^(F\d+|Alt|Control|Meta|OS)/;
 const QUEUED = ['dragon:introDone', 'dragon:phase2', 'dragon:phase3', 'dragon:death', 'dragon:dead', 'player:died'];
 const AREA = 'Cinderwood Hollow';
+const PLATFORM_AREA = 'The Broken Steps';
 const DEBUG_STATES = new Set(['explore', 'boss', 'dead', 'victory']);
 const DRAGON_DOWN = new Set(['dying', 'dead']);
 const PHASE2_TEXT = "THE CINDER WYRM'S FURY IGNITES";
@@ -340,25 +341,28 @@ export class GameFlow {
     const g = this.game;
     const W = CONFIG.world;
     const T = TUNE.title;
+    const platform = g.mode === 'platform';
     const p = g.player?.position;
     const px = finite(p?.x, W.playerSpawn.x);
     const pz = finite(p?.z, W.playerSpawn.z);
-    const s = W.dragonSleep;
-    const drift = Math.sin(finite(g.realTime) * 0.11) * T.drift;
-    this._ov.focus.set(lerp(px, s.x, T.toward) + drift, 0, lerp(pz, s.z, T.toward));
-    this._ovW = T.weight;
-    this._ovZ = T.zoom;
+    const s = platform ? W.playerSpawn : W.dragonSleep;
+    const toward = platform ? 0.1 : T.toward;
+    const zoom = platform ? 2.5 : T.zoom;
+    const drift = Math.sin(finite(g.realTime) * 0.11) * (platform ? 0.4 : T.drift);
+    this._ov.focus.set(lerp(px, s.x, toward) + drift, 0, lerp(pz, s.z, toward));
+    this._ovW = platform ? 0.55 : T.weight;
+    this._ovZ = zoom;
     this._ovLambda = 2;
     if (!this.titleFramed) {
       // start already framed instead of swooping from the player on boot
       this.titleFramed = true;
-      this._ov.weight = T.weight;
-      this._ov.zoom = T.zoom;
+      this._ov.weight = this._ovW;
+      this._ov.zoom = zoom;
       this.cameraOverride = this._ov;
       const rig = g.cameraRig;
       if (rig) {
-        rig.extraZoom = T.zoom;
-        this._tmp.set(px, 0, pz).lerp(this._ov.focus, T.weight);
+        rig.extraZoom = zoom;
+        this._tmp.set(px, 0, pz).lerp(this._ov.focus, this._ovW);
         this._try(() => rig.snap?.(this._tmp), 'cameraRig.snap');
       }
     }
@@ -373,12 +377,19 @@ export class GameFlow {
     g.hud?.hideTitle?.();
     this.stats.reset();
     this._setState('explore');
-    g.hud?.banner?.(AREA.toUpperCase(), 'area', { sub: 'where the cinder wyrm sleeps' });
-    g.events?.emit('area', { name: AREA });
+    const platform = g.mode === 'platform';
+    const area = platform ? PLATFORM_AREA : AREA;
+    g.hud?.banner?.(area.toUpperCase(), 'area', { sub: platform ? 'a stair of broken stones' : 'where the cinder wyrm sleeps' });
+    g.events?.emit('area', { name: area });
     g.audio?.setMusic?.('ambient');
-    this._log('Ash drifts through the hollow. Something vast sleeps among the bones to the north.', 'lore');
-    this._log('Rest at the bonfire to restore your flasks.', 'lore');
-    if (!g.touch?.active) this._log('H: controls  ·  Esc: pause', 'system');
+    if (platform) {
+      this._log('Broken slabs rise out of the dark. The first step is under your boots.', 'lore');
+      this._log('Jump the gaps. Space = jump · C = dodge.', 'system');
+    } else {
+      this._log('Ash drifts through the hollow. Something vast sleeps among the bones to the north.', 'lore');
+      this._log('Rest at the bonfire to restore your flasks.', 'lore');
+      if (!g.touch?.active) this._log('H: controls  ·  Esc: pause', 'system');
+    }
     // ease the camera from the establishing shot back to the player
     this._ovW = 0;
     this._ovZ = 0;
@@ -687,7 +698,8 @@ export class GameFlow {
     this._setState('explore');
     g.events?.emit('game:retry');
     g.audio?.setMusic?.('ambient');
-    this._log(resetRun ? 'The wyrm sleeps once more. The hollow waits.' : 'You rise again at the bonfire.', 'lore');
+    if (g.mode === 'platform') this._log('You rise again at the start of the course.', 'lore');
+    else this._log(resetRun ? 'The wyrm sleeps once more. The hollow waits.' : 'You rise again at the bonfire.', 'lore');
   }
 
   /** Player at the bonfire spawn, dragon asleep in its nest, scorch/FX cleared, HUD + flow reset. */
@@ -809,6 +821,7 @@ export class GameFlow {
   _debugBoss() {
     const g = this.game;
     const d = g.dragon;
+    if (!d) return false;
     if (this._playerDead()) this._respawnPlayer();
     if (d && DRAGON_DOWN.has(d.state)) this._try(() => d.reset?.(), 'dragon.reset');
     this._try(() => {

@@ -23,6 +23,17 @@ import { Lab } from './dev/lab.js';
 async function boot() {
   await loadFonts();
 
+  // ?platform (or ?world=platform) is the standalone traversal world; the default is the boss arena.
+  const platform = (() => {
+    try {
+      const q = new URLSearchParams(globalThis.location?.search ?? '');
+      return q.has('platform') || q.get('world') === 'platform';
+    } catch {
+      return false;
+    }
+  })();
+  if (platform) CONFIG.world.playerSpawn = CONFIG.world.platformSpawn;
+
   const canvas = document.getElementById('game');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // final pass gamma-encodes itself
@@ -39,6 +50,7 @@ async function boot() {
   const game = {
     THREE,
     CONFIG,
+    mode: platform ? 'platform' : 'boss',
     renderer,
     scene,
     fxScene,
@@ -77,7 +89,8 @@ async function boot() {
   game.world = new World(game);
   game.audio = new AudioEngine(game);
   game.player = new Player(game);
-  game.dragon = new Dragon(game);
+  // The traversal world has no boss: skip the dragon entirely (no meshes, no AI, no draw calls).
+  game.dragon = platform ? null : new Dragon(game);
   game.hud = new Hud(game);
   game.touch = new TouchControls(game); // inert on desktop; may pick the touch quality preset
   game.flow = new GameFlow(game);
@@ -228,7 +241,7 @@ async function boot() {
     safe('lab', () => game.lab.update(realDt));
     safe('flow', () => game.flow.update(dt, realDt));
     safe('player', () => game.player.update(dt));
-    safe('dragon', () => game.dragon.update(dt));
+    if (game.dragon) safe('dragon', () => game.dragon.update(dt));
     safe('lab', () => game.lab.postUpdate?.()); // hitbox overlay matches this frame
     safe('camera', () => updateCameraFocus(realDt));
     let viewAt = null;

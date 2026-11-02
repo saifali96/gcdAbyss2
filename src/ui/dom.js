@@ -96,9 +96,26 @@ export const CONTROLS = [
   ['Wheel', 'zoom'],
 ];
 
-export function controlsGrid(parent) {
+// The traversal world has no boss / flask / lock-on loop; keep its reference panel honest.
+export const PLATFORM_CONTROLS = [
+  ['WASD', 'move'],
+  ['Mouse', 'aim'],
+  ['Space', 'jump · hold for height'],
+  ['C', 'dodge'],
+  ['Shift', 'sprint'],
+  ['Esc', 'pause'],
+  ['H', 'help'],
+  ['M', 'mute'],
+  ['F1', 'lab (debug)'],
+  ['F2', 'quality'],
+  ['F3', 'fps'],
+  ['Wheel', 'zoom'],
+];
+
+export function controlsGrid(parent, mode = 'boss') {
   const grid = el('div', 'ab-ctrls', null, parent);
-  for (const [k, a] of CONTROLS) {
+  const list = mode === 'platform' ? PLATFORM_CONTROLS : CONTROLS;
+  for (const [k, a] of list) {
     const kc = el('span', 'k', null, grid);
     for (const part of k.split(' / ')) {
       if (kc.childNodes.length) kc.appendChild(document.createTextNode(' '));

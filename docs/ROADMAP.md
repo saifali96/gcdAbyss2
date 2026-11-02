@@ -130,6 +130,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` planned
 - [x] Height-aware colliders: jump over low obstacles, platforms with tops, holes / falling
 - [x] A small platform test course (raised slabs, gap, respawn)
 - [x] Course art pass: carved glyph materials, start pad, checkpoints
+- [x] Standalone platform world (`?platform`): no boss arena, own spawn/area/HUD
 - [ ] Full platformer zone / camera and gap-readability tuning
 
 ## M2 — RPG foundations (v0.3)

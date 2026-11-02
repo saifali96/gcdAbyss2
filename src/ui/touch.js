@@ -253,8 +253,11 @@ export class TouchControls {
       this.ui = { root, zone, stick, knob, tag, dots, rotate: null };
       this._bindStick(zone);
 
-      // right thumb: buttons
-      this.buttons = BUTTONS.map((def) => this._button(root, def));
+      // right thumb: buttons. The traversal world has no fight loop; keep JUMP / DODGE / pause.
+      const defs = this.game.mode === 'platform'
+        ? BUTTONS.filter((b) => b.id === 'jump' || b.id === 'dodge' || b.id === 'pause')
+        : BUTTONS;
+      this.buttons = defs.map((def) => this._button(root, def));
       this.btn = Object.fromEntries(this.buttons.map((b) => [b.def.id, b]));
 
       // the HUD prompt ("[E] Rest at bonfire", "[R] Fight again") is a tap target on touch
@@ -434,7 +437,7 @@ export class TouchControls {
     // ATTACK: ASCII charge meter while the thrust charges
     const charging = p.state === 'charge';
     const cells = charging ? Math.max(0, Math.min(CHARGE_CELLS, Math.round(fin(p.chargeK) * CHARGE_CELLS))) : -1;
-    if (cells !== K.charge) {
+    if (cells !== K.charge && B.attack) {
       K.charge = cells;
       const a = B.attack;
       a.el.classList.toggle('charge', charging);
@@ -444,7 +447,7 @@ export class TouchControls {
     // FLASK: count, dim when empty
     const inf = !!p.debug?.infiniteFlasks;
     const n = inf ? 99 : Math.max(0, Math.round(fin(p.flasks)));
-    if (n !== K.flask) {
+    if (n !== K.flask && B.flask) {
       K.flask = n;
       const f = B.flask;
       if (f.t) f.t.textContent = inf ? 'FLASK ∞' : `FLASK ${n}`;
@@ -452,7 +455,7 @@ export class TouchControls {
     }
     // LOCK: lit while locked on
     const lock = !!p.lockOn;
-    if (lock !== K.lock) {
+    if (lock !== K.lock && B.lock) {
       K.lock = lock;
       B.lock.el.classList.toggle('lit', lock);
     }
