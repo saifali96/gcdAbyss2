@@ -636,6 +636,8 @@ export class AudioEngine {
       this.charge?.stop(0.06);
       this.play('roll');
     });
+    on('player:jump', () => this.play('jump'));
+    on('player:land', (d) => this.play('jumpLand', { impact: d.impact }));
     on('player:heal', () => this.play('heal'));
     on('player:noFlask', () => this.play('noFlask'));
     on('player:lockOn', (d) => this.play('lockOn', d));

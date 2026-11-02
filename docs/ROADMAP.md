@@ -125,6 +125,13 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` planned
         their own stream
   - [ ] Move the headless capture harness (DevTools + `__tick`) into the repo
 
+## M1.75 — Platformer foundation (v0.4.x)
+- [x] Jump: vertical motion, variable height, coyote time, jump buffer, airborne animation
+- [x] Height-aware colliders: jump over low obstacles, platforms with tops, holes / falling
+- [x] A small platform test course (raised slabs, gap, respawn)
+- [ ] Course art pass: carved/crisp glyph materials, start marker, checkpoints
+- [ ] Full platformer zone / camera and gap-readability tuning
+
 ## M2 — RPG foundations (v0.3)
 - [ ] Actor base class shared by player / enemies / NPCs; data-driven enemy definitions
 - [ ] Regular mobs (2–3 types) using the shared combat system and tell rules

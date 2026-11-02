@@ -3,11 +3,17 @@ import { COMMON_GLSL, BASIC_VERT } from '../render/shaderLib.js';
 import { gis } from '../render/glyphs.js';
 
 // Near-black soil carrying a faint world-space field of dim glyphs, scorch marks and ash.
-export function createGround(U) {
+// `holes` are {x, z, r} circles cut out of the plane (the platform course's pits).
+export function createGround(U, holes = []) {
   const geo = new THREE.PlaneGeometry(240, 240, 1, 1);
   geo.rotateX(-Math.PI / 2);
   const soil = gis(".,'`:-");
   const ash = gis(".,:;~");
+  const holeData = [];
+  for (let i = 0; i < 4; i++) {
+    const h = holes[i];
+    holeData.push(new THREE.Vector4(h?.x ?? 0, h?.z ?? 0, h?.r ?? 0, h ? 1 : 0));
+  }
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       uTime: U.uTime, uMoonDir: U.uMoonDir, uMoonColor: U.uMoonColor, uAmbient: U.uAmbient,
@@ -17,16 +23,23 @@ export function createGround(U) {
       uGlyphAtlas: U.uGlyphAtlas, uScorch: U.uScorch, uScorchBounds: U.uScorchBounds,
       uSoil: { value: soil },
       uAsh: { value: ash },
+      uHoles: { value: holeData },
     },
     vertexShader: BASIC_VERT,
     fragmentShader: /* glsl */ `
       ${COMMON_GLSL}
       uniform float uSoil[6];
       uniform float uAsh[5];
+      uniform vec4 uHoles[4];
       varying vec3 vW;
       varying vec3 vN;
       varying vec2 vUv;
       void main() {
+        // pits: cut the ground plane open so the world void shows through
+        for (int i = 0; i < 4; i++) {
+          vec4 hole = uHoles[i];
+          if (hole.w > 0.5 && length(vW.xz - hole.xy) < hole.z) discard;
+        }
         // glyph field: cells 0.34 x 0.5 m, upright on screen (north = glyph up)
         vec2 g = vec2(vW.x, -vW.z) / vec2(0.34, 0.5);
         g.x += step(1.0, mod(floor(g.y), 2.0)) * 0.5;

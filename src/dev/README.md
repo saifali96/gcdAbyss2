@@ -75,7 +75,7 @@ re-measure for a new model (`head.getWorldPosition()` relative to `dragon.positi
   shadows on itself and its glow stay. Particles already in flight are dropped when dark turns on.
 - While viewing: dragon AI off, god mode on, HUD hidden, hero aim pinned straight ahead (mouse
   movement does not turn it). Exit restores all of them (AI / god only if the viewer changed them).
-- Poses: `__game.dragon.debug.trigger('tail')`, player inputs (LMB swing, Space roll...) or methods,
+- Poses: `__game.dragon.debug.trigger('tail')`, player inputs (LMB swing, C roll...) or methods,
   then `__tick(1/60, n)` to step (the tab may be throttled; the game auto-pauses on blur:
   `__game.flow.resume()`).
 - Clean renders: close the panel (F1) or capture the canvas: right after a `__tick` in the same JS
@@ -90,11 +90,11 @@ windows, so the numbers stay true at any time scale.
 - `combat:tell {impactIn}` registers a predicted impact. The **next:** line counts it down, and
   the bar shows the approach: `.` before the window, `=` inside the parry window (or the
   perfect-dodge window for red tells), and `#` for now.
-- RMB and Space presses are read from `game.input` every frame, even while the panel is closed.
+- RMB and C presses are read from `game.input` every frame, even while the panel is closed.
 - When the result event fires (`player:parry` / `block` / `guardBreak` / `perfectDodge` / `dodge` /
   `hurt`), the trainer reports the press time relative to that impact in ms (negative = before).
   It also says why a press failed: "52 ms early for a parry", "red cannot be blocked, dodge it",
-  "late Space +80 ms". A press up to 0.5 s after an unanswered hit counts as late.
+  "late C +80 ms". A press up to 0.5 s after an unanswered hit counts as late.
 - Each press is graded once. Burn damage-over-time ticks (`player:hurt {kind:'burn'}`) are not
   graded, and a block or guard break that also emits `player:hurt` for the same impact is graded
   once. Repeated passive results (breath ticks, hits on a held guard) merge into `xN`. Every hit you

@@ -210,10 +210,12 @@ html.abyss-touch #game { cursor: default; image-rendering: pixelated; }
 .tc-attack .t { font-size: 9px; }
 .tc-attack.charge .t { color: var(--tc-gold); letter-spacing: 0.04em; padding-left: 0; }
 .tc-attack.full .t { color: #fff3c9; text-shadow: 0 0 6px rgba(216, 184, 106, 0.9); }
-.tc-dodge { right: 124px; bottom: 18px; width: 62px; height: 62px; }
+.tc-jump { right: 124px; bottom: 18px; width: 62px; height: 62px; }
+.tc-jump .g { font-size: 28px; }
+.tc-dodge { right: 124px; bottom: 88px; width: 62px; height: 62px; }
 .tc-block { right: 34px; bottom: 126px; width: 62px; height: 62px; }
-.tc-flask { right: 122px; bottom: 102px; width: 44px; height: 44px; }
-.tc-lock { right: 112px; bottom: 166px; width: 44px; height: 44px; }
+.tc-flask { right: 196px; bottom: 88px; width: 44px; height: 44px; }
+.tc-lock { right: 196px; bottom: 140px; width: 44px; height: 44px; }
 .tc-pause { right: 142px; top: 10px; width: 40px; height: 40px; }
 .tc-flask .g, .tc-lock .g, .tc-pause .g { font-size: 16px; }
 .tc-flask .t, .tc-lock .t { font-size: 7px; letter-spacing: 0.12em; padding-left: 0.12em; }
@@ -222,10 +224,11 @@ html.abyss-touch #game { cursor: default; image-rendering: pixelated; }
 /* taller phones / tablets: a little more room */
 @media (min-height: 561px) {
   .tc-attack { right: 36px; bottom: 40px; width: 96px; height: 96px; }
-  .tc-dodge { right: 150px; bottom: 30px; width: 68px; height: 68px; }
+  .tc-jump { right: 150px; bottom: 30px; width: 68px; height: 68px; }
+  .tc-dodge { right: 150px; bottom: 108px; width: 68px; height: 68px; }
   .tc-block { right: 50px; bottom: 152px; width: 68px; height: 68px; }
-  .tc-flask { right: 148px; bottom: 122px; }
-  .tc-lock { right: 136px; bottom: 196px; }
+  .tc-flask { right: 230px; bottom: 108px; }
+  .tc-lock { right: 230px; bottom: 170px; }
   .tc-pause { right: 218px; top: 12px; }
 }
 

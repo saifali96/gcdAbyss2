@@ -3,12 +3,14 @@ import { MAX_PUSH } from '../render/shaderLib.js';
 import { Colliders } from './colliders.js';
 import { createGround } from './ground.js';
 import { createForest } from './forest.js';
+import { createCourse } from './course.js';
 import { createGrass, meadowDensity, meadowHeight } from './grass.js';
 import { Scorch } from './scorch.js';
 import { Atmosphere } from './atmosphere.js';
 
 // Owns the static environment and the shared environment-interaction APIs:
-//   world.resolve(pos, radius, bound)       circle collision vs stones/trunks + arena bound
+//   world.resolve(pos, radius, bound)       height-aware circle/box collision + arena bound
+//   world.groundHeightAt(x, z, fromY)       ground/platform top, null over a hole
 //   world.setPusher(slot, x, y, z, radius)  grass trample (slot 0 = player, 1..9 = dragon)
 //   world.gust(x, z, strength, radius)      radial wind impulse (wing beats, landings)
 //   world.scorch.burnCircle(x, z, r, burn, heat)
@@ -20,13 +22,18 @@ export class World {
     this.game = game;
     const U = game.U;
     this.colliders = new Colliders();
-    this.ground = createGround(U);
-    game.scene.add(this.ground);
     this.forest = createForest(U, this.colliders);
     game.scene.add(this.forest.group);
+    // traversal course: platform boxes + holes (see course.js). It is built before the ground so
+    // the ground shader can cut the pits, and before grass so the meadow mask can clear them.
+    this.course = createCourse(U, this.colliders);
+    game.scene.add(this.course.group);
+    this.ground = createGround(U, this.course.holes);
+    game.scene.add(this.ground);
     this.scorch = new Scorch(U, game);
     const extent = 150;
-    const density = meadowDensity(this.colliders, this.forest.treeSpots, this.forest.bare, extent, this.forest.slabs);
+    const baseDensity = meadowDensity(this.colliders, this.forest.treeSpots, this.forest.bare, extent, this.forest.slabs);
+    const density = (x, z) => (this.course.grassMask(x, z) ? baseDensity(x, z) : 0);
     const q = CONFIG.quality[CONFIG.quality.length - 1];
     this.grass = createGrass(U, { count: q.grass, extent, density, height: meadowHeight });
     game.scene.add(this.grass.mesh);
@@ -37,8 +44,8 @@ export class World {
     this._hidden = null; // saved `visible` flags while world.debug.setVisible(false) holds
 
     // Lab hooks (ARCHITECTURE.md → game context → `world`): the model viewer's "dark" mode renders actors alone.
-    //   setVisible(false) hides ground, grass and the forest group (trees, stones, flagstones, nest
-    //   bones, bonfire) and stops the atmosphere (bonfire flames, fireflies, mist, leaves). Particles
+    //   setVisible(false) hides ground, grass, the forest group (trees, stones, flagstones, nest
+    //   bones, bonfire) and the platform course, and stops the atmosphere (bonfire flames, fireflies, mist, leaves). Particles
     //   already in flight in the shared pools are dropped (mist lives ~10 s; actors re-emit theirs).
     //   setVisible(true) restores the exact previous `visible` flags. Lights, scorch and colliders
     //   are untouched.
@@ -52,7 +59,7 @@ export class World {
   }
 
   _setVisible(on) {
-    const parts = [this.ground, this.grass?.mesh, this.forest?.group].filter(Boolean);
+    const parts = [this.ground, this.grass?.mesh, this.forest?.group, this.course?.group].filter(Boolean);
     if (!on && this._hidden === null) {
       this._hidden = parts.map((o) => [o, o.visible]);
       for (const o of parts) o.visible = false;
@@ -66,7 +73,13 @@ export class World {
   }
 
   resolve(pos, radius, bound = Infinity) {
-    return this.colliders.resolve(pos, radius, bound);
+    const foot = Number.isFinite(pos?.y) ? pos.y : 0;
+    return this.colliders.resolve(pos, radius, bound, foot, foot + 1.85);
+  }
+
+  /** Ground / platform top under a point, or null over a hole (the player falls). */
+  groundHeightAt(x, z, fromY = Infinity) {
+    return this.course ? this.course.groundHeightAt(x, z, fromY) : 0;
   }
 
   setPusher(slot, x, y, z, radius) {

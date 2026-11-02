@@ -292,6 +292,26 @@ export const SFX = {
     },
   },
 
+  jump: {
+    prio: 2, rev: 0.08, gap: 0.08,
+    play(v, t) {
+      const D = 0.26;
+      const bp = swish(v, t, 'pink', 'bandpass', 520, 0.9, [[0, 0], [D * 0.3, 0.38], [D, 0]]);
+      env(bp.frequency, t, [[0, 520], [D * 0.45, 1500], [D, 760]]);
+      swish(v, t, 'white', 'highpass', 3800, 0.6, [[0, 0], [0.05, 0.06], [D, 0]]);
+    },
+  },
+
+  jumpLand: {
+    prio: 3, rev: 0.15, gap: 0.1,
+    play(v, t, o) {
+      const k = clamp(num(o.impact, 8) / 14, 0.5, 1.2);
+      thump(v, t, 92, 40, 0.14, 0.62 * k, 0.18);
+      burst(v, t, 'brown', 'lowpass', 340, 0.8, 0.34 * k, 0.07);
+      swish(v, t, 'white', 'bandpass', 2600, 0.6, [[0, 0], [0.03, 0.1], [0.18, 0]]);
+    },
+  },
+
   footstep: {
     prio: 0, rev: 0.02, gap: 0.07,
     play(v, t, o) {

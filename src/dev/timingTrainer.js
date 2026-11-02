@@ -5,7 +5,7 @@ import { DEFENSE, TELL } from '../combat/rules.js';
 //
 // Clock: game time (game.time), the same clock the parry / perfect-dodge windows are measured in,
 // so the numbers stay true under the Lab time scale. Negative ms = pressed before the impact.
-//   - press times: RMB (block / parry) and Space (dodge) edges read from game.input every frame
+//   - press times: RMB (block / parry) and C (dodge) edges read from game.input every frame
 //   - impact time: the moment the player's result event fires (player:parry / block / perfectDodge /
 //     dodge / hurt / guardBreak) — attackers resolve takeHit at impact
 //   - prediction: combat:tell {impactIn} → the trainer also reports the tell's prediction error (Δ)
@@ -99,16 +99,16 @@ export class TimingTrainer {
     const inp = this.game?.input;
     if (!inp) return;
     const rmb = !!inp.mousePressed?.(2);
-    const space = !!inp.pressed?.('Space');
-    if (!rmb && !space) return;
+    const dodge = !!inp.pressed?.('KeyC');
+    if (!rmb && !dodge) return;
     const now = this.now;
     if (rmb) this.rmbAt = now;
-    if (space) this.spaceAt = now;
+    if (dodge) this.spaceAt = now;
     const L = this.late;
     if (!L) return;
     this.late = null;
     if (now - L.at <= LATE) {
-      L.entry.text += `, late ${rmb ? 'RMB' : 'Space'} +${ms(now - L.at)}ms`;
+      L.entry.text += `, late ${rmb ? 'RMB' : 'C'} +${ms(now - L.at)}ms`;
       this.version++;
     }
   }
@@ -225,7 +225,7 @@ export class TimingTrainer {
         cls = 'good';
         break;
       case 'perfect':
-        text = `PERFECT DODGE  Space ${signed(s)}  (window -${ms(DW)}..0)`;
+        text = `PERFECT DODGE  C ${signed(s)}  (window -${ms(DW)}..0)`;
         cls = 'good';
         break;
       case 'block':
@@ -235,8 +235,8 @@ export class TimingTrainer {
         break;
       case 'dodge':
         if (s === null) text = 'DODGE  (i-frames)';
-        else if (-s > DW) text = `DODGE  Space ${signed(s)}: ${ms(-s - DW)}ms early for perfect`;
-        else text = `DODGE  Space ${signed(s)}`;
+        else if (-s > DW) text = `DODGE  C ${signed(s)}: ${ms(-s - DW)}ms early for perfect`;
+        else text = `DODGE  C ${signed(s)}`;
         break;
       case 'guardBreak':
         text = `GUARD BREAK  RMB ${signed(r)}${tell === TELL.RED ? ': red cannot be blocked, dodge it' : ''}`;
@@ -248,7 +248,7 @@ export class TimingTrainer {
         if (r === null && s === null) {
           text = `HURT  no input${tell === TELL.RED ? ' (red: perfect dodge)' : tell === TELL.BLUE ? ' (blue: parry)' : ''}`;
         } else if (s !== null && (r === null || s >= r)) {
-          text = -s > DW ? `HURT  Space ${signed(s)}: ${ms(-s - DW)}ms early` : `HURT  Space ${signed(s)}: too late / no i-frames`;
+          text = -s > DW ? `HURT  C ${signed(s)}: ${ms(-s - DW)}ms early` : `HURT  C ${signed(s)}: too late / no i-frames`;
         } else if (tell === TELL.RED) {
           text = `HURT  RMB ${signed(r)}: red cannot be blocked, dodge it`;
         } else if (-r > PW) {

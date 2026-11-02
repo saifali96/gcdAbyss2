@@ -867,7 +867,7 @@ export class Lab {
       dr.title = 'actual impact minus the combat:tell prediction (impactIn)';
       this.ui.res.push({ row, chip, tx, dr });
     }
-    el('div', 'lab-note', 'RMB / Space time relative to impact (negative = before)', body);
+    el('div', 'lab-note', 'RMB / C time relative to impact (negative = before)', body);
     el('div', 'lab-sub', 'EVENTS', body);
     this.ui.ev = [];
     for (let i = 0; i < 8; i++) {

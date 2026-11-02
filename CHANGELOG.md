@@ -119,6 +119,20 @@ Three pieces of work since 0.4.0:
 - The red crack "worms" over the wyrm's back and the dash outlines along its wings and tail.
 - Dead code in the ASCII pass (the generic `artCell` letter path and `uArtCount`).
 
+### Added
+- **Jump (Space):** variable-height jump (hold for height), coyote time, jump buffer, air control,
+  take-off / landing dust and procedural take-off / rising / falling / landing poses. New
+  `player:jump` and `player:land` events and procedural audio cues.
+- `world.groundHeightAt(x, z, fromY)` and `world.setPusher` now receives the player's height:
+  the vertical hook for platforms and holes.
+- **Platform course** east of the bonfire: a low hurdle, two pits and three rising stone
+  slabs, with height-aware box colliders, grass/ground holes and fall recovery (10 HP, last safe
+  ground).
+
+### Changed
+- **Dodge is now C** (standing = backstep, moving = roll); Space is jump. Touch controls gain a
+  JUMP button and the DODGE button feeds KeyC. Combat windows and roll/backstep poses are unchanged.
+
 ## [0.4.0] - 2026-11-02
 The hero and the wyrm are drawn as classic ASCII art (the owner's reference images). The game is
 playable on phones.

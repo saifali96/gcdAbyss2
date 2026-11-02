@@ -17,7 +17,7 @@ each actor's `tuning`.
    hit of a string included; a string's next hit lands ≥ 0.45 s after the previous one). How each
    tell looks: see *Tell presentation* below.
 3. **Answers**
-   | Tell | Block (hold RMB) | Parry (tap RMB just before impact) | Dodge (Space) |
+   | Tell | Block (hold RMB) | Parry (tap RMB just before impact) | Dodge (C) |
    |---|---|---|---|
    | `normal` — white glint | −80 % dmg, small pushback | full negate, posture dmg; a string goes on | i-frames; perfect → plunge |
    | `blue` — big white glint (heavy blow) | −50 % dmg, big pushback | full negate, **big** posture dmg; a string goes on | i-frames; perfect → plunge |

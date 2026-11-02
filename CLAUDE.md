@@ -68,7 +68,7 @@ In Claude Code the preview config is `.claude/launch.json` (`abyss-dev`).
 ```
 src/core       config, input, camera rig, math, rng, events
 src/render     glyph atlases, shared shader lib, materials, particles, lights, frame pipeline
-src/world      ground, grass, forest/stones/bones/bonfire, scorch map, atmosphere, colliders
+src/world      ground, grass, forest/stones/bones/bonfire, platform course, scorch map, atmosphere, colliders
 src/combat     shared combat rules: hit resolution, guard/parry/dodge, attack tells
 src/entities   player/  dragon/   (future: enemies/<name>/, npcs/)
 src/ui         HUD, menus           src/game   flow (title, boss intro, death, victory)

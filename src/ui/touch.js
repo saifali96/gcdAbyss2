@@ -8,7 +8,8 @@ import { injectTouchStyle } from './touchStyle.js';
 // player and flow keep reading the same game.input API and every edge (tap / hold / release) is
 // the real device's:
 //   stick → move (analog; pushed to the rim = Shift sprint)   ATTACK → Mouse0 (tap light, hold thrust)
-//   BLOCK → Mouse2 (hold block, tap parry)   DODGE → Space   FLASK → KeyF   LOCK → Tab   || → Escape
+//   BLOCK → Mouse2 (hold block, tap parry)   JUMP → Space   DODGE → KeyC   FLASK → KeyF
+//   LOCK → Tab   || → Escape
 // Aim: in a fight with the dragon targetable (and within CONFIG.touch.autoAimRange) game.mouseGround
 // is put on its lock point (auto-aim); otherwise it sits CONFIG.touch.aimDistance m ahead of the hero
 // along the last stick direction. Taps on the bare screen dismiss "press any key" screens (title,
@@ -28,7 +29,8 @@ const SPRINT_OFF = 0.08; // hysteresis below sprintAt before the sprint drops
 const BUTTONS = [
   { id: 'attack', code: 'Mouse0', glyph: '†', label: 'ATTACK' },
   { id: 'block', code: 'Mouse2', glyph: '[#]', label: 'BLOCK', sub: 'tap: parry' },
-  { id: 'dodge', code: 'Space', glyph: '»', label: 'DODGE' },
+  { id: 'jump', code: 'Space', glyph: '^', label: 'JUMP' },
+  { id: 'dodge', code: 'KeyC', glyph: '»', label: 'DODGE' },
   { id: 'flask', code: 'KeyF', glyph: '◆', label: 'FLASK' },
   { id: 'lock', code: 'Tab', glyph: '◎', label: 'LOCK' },
   { id: 'pause', code: 'Escape', glyph: '||', label: '' },

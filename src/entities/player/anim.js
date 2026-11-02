@@ -1213,6 +1213,82 @@ function backstepPose(p, A) {
   to3(p, P.lH, -0.04, -0.3, 0.3, raise);
 }
 
+/** Airborne (variable-height jump): the legs tuck through the rise, hang at the apex and reach down
+ *  as the fall builds; the torso pitches forward into the leap, opens up at the top and leans
+ *  slightly back on the way down. The sword trails behind, low and out of the body, and the free
+ *  arm spreads for balance. A.vy (m/s, + up) drives the rise/apex/fall blend. */
+function jumpPose(p, A) {
+  guard(p, A);
+  const rise = smoothstep(0.15, 2.2, A.vy);
+  const fall = smoothstep(-0.15, -2.6, A.vy);
+  const apex = clamp(1 - rise - fall, 0, 1);
+
+  // torso: forward into the leap, upright at the top, opening as the ground comes up
+  p[P.pitch] = lerp(lerp(0.16, 0.03, apex), -0.06, fall);
+  p[P.bodyY] = lerp(lerp(0.04, 0.0, apex), -0.03, fall);
+  p[P.bodyZ] = lerp(lerp(0.03, 0.0, apex), -0.02, fall);
+  p[P.spX] = lerp(lerp(0.3, 0.12, apex), 0.02, fall);
+  p[P.spY] = lerp(lerp(0.06, 0.03, apex), 0.0, fall);
+  p[P.spZ] = 0;
+  p[P.hdX] = lerp(lerp(0.3, 0.16, apex), 0.04, fall); // tucked, then eyes to the landing
+  p[P.hdY] = lerp(lerp(0.04, 0.03, apex), 0.0, fall);
+
+  // feet: knees to the chest in the air, one leg reaching forward on the way down
+  const rFy = lerp(lerp(0.56, 0.48, apex), 0.15, fall);
+  const lFy = lerp(lerp(0.5, 0.42, apex), 0.22, fall);
+  v3(p, P.rF, -0.14, rFy, lerp(lerp(0.3, 0.22, apex), -0.04, fall));
+  v3(p, P.lF, 0.14, lFy, lerp(lerp(0.18, 0.12, apex), 0.24, fall));
+  v3(p, P.rK, -0.4, lerp(lerp(0.35, 0.28, apex), 0.1, fall), 1);
+  v3(p, P.lK, 0.4, lerp(lerp(0.3, 0.24, apex), 0.1, fall), 1);
+  p[P.footFlat] = lerp(lerp(0.26, 0.34, apex), 0.42, fall);
+
+  // sword arm trails back and out, blade low behind the hip; free arm spreads wide
+  const rHx = lerp(lerp(-0.38, -0.44, apex), -0.4, fall);
+  const rHy = lerp(lerp(-0.14, -0.08, apex), -0.26, fall);
+  const rHz = lerp(lerp(-0.26, -0.12, apex), -0.02, fall);
+  v3(p, P.rH, rHx, rHy, rHz);
+  v3(p, P.rP, -0.7, -0.2, -0.6);
+  const lHx = lerp(lerp(0.44, 0.48, apex), 0.44, fall);
+  const lHy = lerp(lerp(-0.1, -0.04, apex), -0.2, fall);
+  const lHz = lerp(lerp(0.08, 0.02, apex), 0.2, fall);
+  v3(p, P.lH, lHx, lHy, lHz);
+  v3(p, P.lP, 0.7, -0.2, -0.6);
+  const swX = lerp(lerp(-0.28, -0.36, apex), -0.5, fall);
+  const swY = lerp(lerp(-0.5, -0.42, apex), -0.55, fall);
+  const swZ = lerp(lerp(-0.82, -0.84, apex), -0.67, fall);
+  v3(p, P.swD, swX, swY, swZ);
+  v3(p, P.swF, 0.9, -0.2, -0.25);
+}
+
+/** Landing (≈0.14 s): the impact folds the knees and drops the hips into a short squash, the
+ *  chest closes and the arms spread low with the blade out to the side, then everything recovers
+ *  to the guard/idle stance. */
+function landPose(p, A) {
+  guard(p, A);
+  const k = 1 - smoothstep(0.02, 0.14, A.t); // 1 = impact crouch, 0 = guard
+  p[P.bodyY] = lerp(p[P.bodyY], -0.13, k);
+  p[P.bodyZ] = lerp(p[P.bodyZ], 0.03, k);
+  p[P.pitch] = 0.1 * k;
+  p[P.pelvY] = lerp(p[P.pelvY], 0.04, k);
+  p[P.pelvZ] = lerp(p[P.pelvZ], 0.02, k);
+  p[P.spX] = lerp(p[P.spX], -0.2, k);
+  p[P.spY] = lerp(p[P.spY], 0.02, k);
+  p[P.spZ] = lerp(p[P.spZ], 0, k);
+  p[P.hdX] = lerp(p[P.hdX], 0.04, k);
+  p[P.hdY] = lerp(p[P.hdY], 0, k);
+  to3(p, P.rF, -0.2, ANK, -0.08, k);
+  to3(p, P.lF, 0.19, ANK, 0.12, k);
+  to3(p, P.rK, -0.5, -0.15, 1, k);
+  to3(p, P.lK, 0.5, -0.15, 1, k);
+  to3(p, P.rH, -0.4, -0.32, 0.04, k);
+  to3(p, P.rP, -0.7, -0.4, -0.5, k);
+  to3(p, P.lH, 0.44, -0.28, 0.08, k);
+  to3(p, P.lP, 0.7, -0.4, -0.5, k);
+  to3(p, P.swD, -0.9, -0.25, 0.05, k); // blade out to the sword side
+  to3(p, P.swF, 0.1, 0.9, 0.25, k);
+  p[P.footFlat] = lerp(p[P.footFlat], 0.9, k);
+}
+
 /** Drink: legs keep walking (slowly), the free hand raises the flask, head tips back. */
 function healPose(p, A) {
   loco(p, A);
@@ -1587,6 +1663,8 @@ const POSES = {
   guardBreak: guardBreakPose,
   roll: rollPose,
   backstep: backstepPose,
+  jump: jumpPose,
+  land: landPose,
   heal: healPose,
   stagger: staggerPose,
   knockdown: knockdownPose,
@@ -1772,6 +1850,9 @@ export class HeroAnimator {
       this._ns = (Math.imul(this._ns, 1664525) + 1013904223) >>> 0;
       return this._ns / 4294967296;
     };
+    this.vy = 0;
+    this.airT = 0;
+    this.grounded = true;
     this.onFootstep = null;
     // gait drivers (update): cycle parameters, model-space acceleration, banking, strafe hip turn
     this.gait = { beta: 0.62, exc: 0.11, off: 0, lift: 0.05, kick: 0, peel: 0.02, len: 0.35 };
@@ -1976,6 +2057,9 @@ export class HeroAnimator {
     // a blocked blow drives the guard in over 2-3 frames (an impact, not a one-frame pop)
     const rc = clamp(fin(pl.recoil), 0, 1);
     this.recoil = rc > this.recoil ? Math.min(rc, this.recoil + dt * 24) : rc;
+    this.vy = fin(pl.vy);
+    this.airT = fin(pl.airT);
+    this.grounded = pl.grounded !== false;
 
     // gait drivers from the hero's actual ground velocity, expressed in model space
     const c = Math.cos(pl.yaw), s = Math.sin(pl.yaw);

@@ -26,6 +26,20 @@ export const TUNE = {
   maxFlasks: 5,
   roll: { dur: 0.6, dist: 4.2, iframes: [0.04, 0.4], attackAfter: 0.42, rollAfter: 0.5, moveAfter: 0.52, landAt: 0.48 },
   backstep: { dur: 0.4, dist: 1.6, iframes: [0.03, 0.22], attackAfter: 0.28, rollAfter: 0.32, moveAfter: 0.34, landAt: 0.3 },
+  // Jump (Space). Variable height: holding Space keeps the lower rising gravity; releasing early
+  // cuts vy. The player is grounded on the flat world for now; world.groundHeightAt is the hook for
+  // platforms / holes later.
+  jump: {
+    speed: 8.4,
+    gravity: 22, // rising with Space held
+    fallGravity: 26, // released / falling: snappier
+    cut: 0.6, // vy multiplier when Space is released early
+    airControl: 0.55, // fraction of ground acceleration usable in the air
+    maxFall: 24,
+    coyote: 0.12,
+    buffer: 0.15,
+    landDur: 0.14,
+  },
   heal: { dur: 0.85, at: 0.5, amount: 70 },
   staggerDur: 0.4,
   knockdownDur: 1.3,
@@ -125,6 +139,16 @@ export class Player {
     this.ghostFx = 0; // 1 → 0 after a Ghostep: dissolve-in + cold tint
     this.rollBack = false;
     this.rollDir = { x: 0, z: -1 };
+    // vertical motion (world.groundHeightAt is the platform / hole hook; flat 0 for now)
+    this.vy = 0;
+    this.grounded = true;
+    this.groundY = 0;
+    this.airT = 0;
+    this.landT = 0;
+    this.jumpHeld = false;
+    this.jumpBufferT = 0;
+    this.coyoteT = TUNE.jump.coyote;
+    this._safe = { x: this.position.x, y: 0, z: this.position.z }; // last grounded point (platform/hole respawn)
     this.healApplied = false;
     this.burnT = 0;
     this.burnAcc = 0;
@@ -384,6 +408,9 @@ export class Player {
   respawn(x, z) {
     const s = CONFIG.world.playerSpawn;
     this.position.set(fin(x, s.x), 0, fin(z, s.z));
+    this._safe.x = this.position.x;
+    this._safe.y = 0;
+    this._safe.z = this.position.z;
     this.yaw = Math.PI;
     this.object3d.rotation.y = this.yaw;
     this.hp = this.maxHp;
@@ -395,6 +422,14 @@ export class Player {
     this.want.x = this.want.z = 0;
     this.kb.x = this.kb.z = 0;
     this.groundVel.x = this.groundVel.z = 0;
+    this.vy = 0;
+    this.grounded = true;
+    this.groundY = 0;
+    this.airT = 0;
+    this.landT = 0;
+    this.jumpHeld = false;
+    this.jumpBufferT = 0;
+    this.coyoteT = TUNE.jump.coyote;
     this.atk = null;
     this.rollBack = false;
     this.healApplied = false;
@@ -475,6 +510,8 @@ export class Player {
     this._updateLock();
 
     this.stateT += dt;
+    if (this.jumpBufferT > 0) this.jumpBufferT = Math.max(0, this.jumpBufferT - dt);
+    if (this.buf.action === 'jump' && this.jumpBufferT <= 0) this.buf.action = null;
     if (this.hp <= 0 && this.state !== 'dead') this._die(); // hp zeroed from outside: never stuck half-dead
     // RMB press: raise the guard from anything that can guard (cancels windups, recoveries, a charge
     // or a held light). Pressed mid-swing / mid-roll, the request waits while RMB stays held, so the
@@ -504,8 +541,9 @@ export class Player {
 
     const st = this.state;
     const r = st === 'roll' ? TUNE.pusherRoll : st === 'knockdown' || st === 'dead' || st === 'guardBreak' ? TUNE.pusherDown : TUNE.pusher;
-    // (in the air the pusher's height lifts it off the grass: world.setPusher ignores y > 1.5)
-    g.world?.setPusher?.(0, this.position.x, st === 'plunge' ? fin(this.position.y) : 0, this.position.z, r);
+    // (in the air or on a raised platform the pusher's height lifts it off the grass:
+    //  world.setPusher ignores y > 1.5)
+    g.world?.setPusher?.(0, this.position.x, fin(this.position.y), this.position.z, r);
     if (st === 'plunge') this._plungeCamera();
   }
 
@@ -527,6 +565,8 @@ export class Player {
       L.held = false;
       Rb.held = false;
       Rb.edge = false;
+      this.jumpHeld = false;
+      this.jumpBufferT = 0;
       return;
     }
     const m = inp.moveAxis();
@@ -534,7 +574,17 @@ export class Player {
     I.z = -fin(m?.y); // W = north = −Z
     I.len = Math.hypot(I.x, I.z);
     I.sprint = inp.down('ShiftLeft') || inp.down('ShiftRight');
-    if (inp.pressed('Space')) this._buffer('roll');
+    // Space = jump (hold for height); C = the old dodge / backstep / roll.
+    if (inp.pressed('Space')) {
+      this._buffer('jump');
+      this.jumpBufferT = TUNE.jump.buffer;
+    }
+    if (inp.down('Space')) this.jumpHeld = true;
+    else if (this.jumpHeld) {
+      this.jumpHeld = false;
+      if (this.vy > 0) this.vy *= TUNE.jump.cut;
+    }
+    if (inp.pressed('KeyC')) this._buffer('roll');
     if (inp.pressed('KeyF')) this._buffer('heal');
     if (inp.pressed('Tab') || inp.mousePressed(1)) this._toggleLock();
 
@@ -720,6 +770,12 @@ export class Player {
       case 'roll':
         this._tickRoll();
         break;
+      case 'jump':
+        this._tickJump(dt);
+        break;
+      case 'land':
+        this._tickLand();
+        break;
       case 'attack':
       case 'heavy':
         this._tickAttack(dt);
@@ -777,6 +833,10 @@ export class Player {
   }
 
   _tickLoco(dt) {
+    if (this.buf.action === 'jump') {
+      this.buf.action = null;
+      if (this._startJump()) return;
+    }
     if (this._tryAction()) return;
     if (this.rmb.held) {
       this._startBlock();
@@ -970,6 +1030,14 @@ export class Player {
     this.vel.x = this.vel.z = this.kb.x = this.kb.z = 0;
     this.want.x = this.want.z = 0;
     this.groundVel.x = this.groundVel.z = 0;
+    p.y = 0;
+    this.vy = 0;
+    this.grounded = true;
+    this.groundY = 0;
+    this.airT = 0;
+    this.landT = 0;
+    this.jumpHeld = false;
+    this.jumpBufferT = 0;
     this.atk = null;
     this.chargeK = 0;
     this.buf.action = null;
@@ -988,7 +1056,7 @@ export class Player {
     this.fx.ghostep(this._ghostSegs, nSegs, ox, oz, p.x, p.z);
     this._slowmo(DEFENSE.ghostep.slowmoTime);
     g.shake?.(0.15);
-    g.world?.setPusher?.(0, p.x, 0, p.z, TUNE.pusher);
+    g.world?.setPusher?.(0, p.x, p.y, p.z, TUNE.pusher);
     this._emit('player:perfectDodge', { attack, tell });
     this._emit('player:ghostep', { x: p.x, z: p.z });
   }
@@ -1380,6 +1448,82 @@ export class Player {
     return this._startPlunge(d, !!execution, 'debug', TELL.RED, true);
   }
 
+  // --- jump --------------------------------------------------------------
+  _canJump() {
+    return this.grounded || this.coyoteT > 0;
+  }
+
+  _startJump() {
+    if (!this._canJump()) return false;
+    this.grounded = false;
+    this.coyoteT = 0;
+    this.vy = TUNE.jump.speed;
+    this.airT = 0;
+    this.landT = 0;
+    this.jumpBufferT = 0;
+    this.atk = null;
+    this.chargeK = 0;
+    this._enter('jump', 'jump', 0.06);
+    this.fx.dust(this.position.x, this.position.z, 6, 0.8, this.position.y + 0.08);
+    this._emit('player:jump', { x: this.position.x, y: this.position.y, z: this.position.z, vy: this.vy });
+    return true;
+  }
+
+  _tickJump() {
+    const I = this.intent;
+    const sp = Math.hypot(this.vel.x, this.vel.z);
+    if (I.len > 0.1) {
+      const target = Math.max(sp, I.sprint ? TUNE.sprintSpeed : TUNE.runSpeed);
+      this.want.x = I.x * target;
+      this.want.z = I.z * target;
+    } else {
+      // keep the take-off momentum; no air brake when the stick is released
+      this.want.x = this.vel.x;
+      this.want.z = this.vel.z;
+    }
+  }
+
+  _tickLand() {
+    this.landT = this.stateT;
+    this.want.x = this.want.z = 0;
+    if (this.stateT >= TUNE.jump.landDur) this._toLoco(0.12);
+  }
+
+  _land() {
+    const impact = Math.abs(this.vy);
+    this.position.y = this.groundY;
+    this.vy = 0;
+    this.grounded = true;
+    this.coyoteT = TUNE.jump.coyote;
+    this.airT = 0;
+    this.landT = 0;
+    this._enter('land', 'land', 0.05);
+    this.fx.dust(this.position.x, this.position.z, impact > 9 ? 12 : 7, impact > 9 ? 1.4 : 0.8, this.position.y + 0.08);
+    this._emit('player:land', { x: this.position.x, y: this.position.y, z: this.position.z, impact });
+  }
+
+  /** Fell into a pit: return to the last grounded point, small HP cost, no full respawn. */
+  _fallOut() {
+    const s = this._safe;
+    const p = this.position;
+    p.set(s.x, s.y, s.z);
+    this.vy = 0;
+    this.grounded = true;
+    this.groundY = s.y;
+    this.airT = 0;
+    this.landT = 0;
+    this.vel.x = this.vel.z = this.kb.x = this.kb.z = 0;
+    this.want.x = this.want.z = 0;
+    this.groundVel.x = this.groundVel.z = 0;
+    this.buf.action = null;
+    this._enter('land', 'land', 0.12);
+    this.fx.dust(s.x, s.z, 12, 1.4, s.y + 0.08);
+    this._damage(10);
+    this.game.shake?.(0.28);
+    this.anim.teleported();
+    this.sweep.valid = false;
+  }
+
   // --- roll --------------------------------------------------------------
   _startRoll() {
     const I = this.intent;
@@ -1735,6 +1879,10 @@ export class Player {
       case 'heal':
         lambda = 12;
         break;
+      case 'jump':
+        // air steering: the horizontal momentum survives take-off; input bends it slowly
+        lambda = this.intent.len > 0.1 ? TUNE.accel * TUNE.jump.airControl : 0;
+        break;
       default:
         lambda = w.x * w.x + w.z * w.z > v.x * v.x + v.z * v.z ? TUNE.accel : TUNE.decel;
     }
@@ -1756,7 +1904,47 @@ export class Player {
       p.z = fin(oz, CONFIG.world.playerSpawn.z);
       v.x = v.z = this.kb.x = this.kb.z = 0;
     }
-    p.y = 0;
+
+    // vertical motion: platform tops / pits come from the world terrain query. A null result is a
+    // hole (no ground); the hero keeps falling until killY then returns to the last safe point.
+    const sampled = this.game.world?.groundHeightAt?.(p.x, p.z, p.y);
+    const hasGround = Number.isFinite(sampled);
+    this.groundY = hasGround ? sampled : -Infinity;
+    if (this.grounded) {
+      if (hasGround && Math.abs(this.groundY - p.y) <= 0.32) {
+        p.y = this.groundY;
+      } else if (!hasGround || this.groundY < p.y - 0.32) {
+        this.grounded = false; // walked off a platform / into a hole
+      }
+    }
+    if (this.grounded) {
+      p.y = this.groundY;
+      this.vy = 0;
+      this._safe.x = p.x;
+      this._safe.y = p.y;
+      this._safe.z = p.z;
+    } else {
+      const g = this.vy > 0 && this.jumpHeld ? TUNE.jump.gravity : TUNE.jump.fallGravity;
+      this.vy = Math.max(-TUNE.jump.maxFall, this.vy - g * dt);
+      p.y += this.vy * dt;
+      if (!Number.isFinite(p.y)) {
+        p.y = hasGround ? this.groundY : 0;
+        this.vy = 0;
+        this.grounded = true;
+      }
+      if (hasGround && this.vy <= 0 && p.y <= this.groundY) {
+        if (this.state === 'jump') this._land();
+        else {
+          p.y = this.groundY;
+          this.vy = 0;
+          this.grounded = true;
+        }
+      }
+      if (this.alive && p.y < CONFIG.world.killY) this._fallOut();
+    }
+    this.airT = this.grounded ? 0 : this.airT + dt;
+    this.coyoteT = this.grounded ? TUNE.jump.coyote : Math.max(0, this.coyoteT - dt);
+
     this.groundVel.x = damp(this.groundVel.x, (p.x - ox) / dt, 20, dt);
     this.groundVel.z = damp(this.groundVel.z, (p.z - oz) / dt, 20, dt);
     if (!Number.isFinite(this.groundVel.x + this.groundVel.z)) this.groundVel.x = this.groundVel.z = 0;
@@ -2145,9 +2333,17 @@ export class Player {
     this.vel.x = this.vel.z = this.kb.x = this.kb.z = 0;
     this.want.x = this.want.z = 0;
     this.groundVel.x = this.groundVel.z = 0;
+    this.vy = 0;
+    this.grounded = true;
+    this.groundY = 0;
+    this.airT = 0;
+    this.landT = 0;
+    this.jumpHeld = false;
+    this.jumpBufferT = 0;
+    this.coyoteT = TUNE.jump.coyote;
     this.sweep.valid = false;
     this.anim.teleported();
-    this.game.world?.setPusher?.(0, p.x, 0, p.z, TUNE.pusher);
+    this.game.world?.setPusher?.(0, p.x, p.y, p.z, TUNE.pusher);
     return true;
   }
 

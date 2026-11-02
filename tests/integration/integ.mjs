@@ -76,6 +76,8 @@ const PAYLOAD = {
   'player:plunge': { execution: 'b' },
   'player:plungeHit': { damage: 'n', execution: 'b' },
   'combat:deflectChain': { count: 'n' },
+  'player:jump': { x: 'n', y: 'n', z: 'n', vy: 'n' },
+  'player:land': { x: 'n', y: 'n', z: 'n', impact: 'n' },
   'player:heal': { amount: 'n', flasks: 'n' },
   'player:footstep': { x: 'n', z: 'n', sprint: 'b' },
   'player:lockOn': { on: 'b' },
@@ -151,6 +153,7 @@ function build(opts = {}) {
     forest: { treeSpots: [], bonfire: { ...CONFIG.world.bonfire } },
     setGrassQuality() {},
     resolve: (pos, r, b) => colliders.resolve(pos, r, b),
+    groundHeightAt() { return 0; },
     setPusher(slot, x, y, z, r) { if (![x, y, z, r].every(Number.isFinite)) throw new Error(`NaN pusher ${slot}`); pushers.set(slot, [x, y, z, r]); },
     clearPushers(a = 0, b = 10) { for (let i = a; i < b; i++) pushers.delete(i); },
     gust(x, z, s, r) { if (![x, z, s, r].every(Number.isFinite)) throw new Error('NaN gust'); },
@@ -294,7 +297,7 @@ const cls = (c) => ui.find((e) => e.classList?.contains(c));
 const aimAt = (G) => { const d = G.game.dragon; G.game.mouseGround.set(d.position.x, 0, d.position.z); };
 
 // ---- defender: answers tells like a player would (timed from combat:tell, re-timed by combat:flash)
-//   blue / normal → tap RMB 0.12 s before impact (parry) · red → Space 0.1 s before impact (Ghostep)
+//   blue / normal → tap RMB 0.12 s before impact (parry) · red → C 0.1 s before impact (Ghostep)
 //   streams that cannot be parried (breath) → hold the guard through them
 //   act() returns true while an answer is due (the bot holds its swings)
 function makeDefender(G, { skill = 1 } = {}) {
@@ -331,7 +334,7 @@ function makeDefender(G, { skill = 1 } = {}) {
             const d = g.dragon.position, p = g.player.position;
             const dx = d.x - p.x, dz = d.z - p.z, l = Math.hypot(dx, dz) || 1;
             input.axis = { x: dx / l, y: -dz / l };
-            input.tap('Space');
+            input.tap('KeyC');
             stats.dodgeTry++;
           }
         } else if (left <= 0.12) {
@@ -376,7 +379,7 @@ function bot(G, opts = {}) {
   if (st === 'boss' && attack && !guarding && dist < 5 && (game.realTime * 60 | 0) % cadence === 0) input.click(0);
   if (!opts.defend && st === 'boss' && attack && d.brain?.action?.name === 'breath' && (game.realTime * 60 | 0) % 30 === 0) {
     input.axis = { x: 1, y: 0 };
-    input.tap('Space');
+    input.tap('KeyC');
   }
   if (!god && p.hp < 40 && p.flasks > 0 && (game.realTime * 60 | 0) % 40 === 0) input.tap('KeyF');
 }
@@ -457,7 +460,7 @@ function forceAttack(G, name, plan = {}) {
         const d = game.dragon.position, p = game.player.position;
         const dx = d.x - p.x, dz = d.z - p.z, l = Math.hypot(dx, dz) || 1;
         input.axis = { x: dx / l, y: -dz / l };
-        input.tap('Space');
+        input.tap('KeyC');
         rec.pressLead = left;
       }
     }
@@ -637,7 +640,7 @@ async function scenarioDie() {
   assert(maxF === 5, `5 flasks (got ${maxF})`);
   for (let i = 0; i < maxF + 1; i++) { input.tap('KeyF'); run(G, 1.1, { passive: true }); }
   assert((counts['player:heal'] || 0) === maxF && (counts['player:noFlask'] || 0) >= 1, `${maxF} heals then noFlask`);
-  for (let i = 0; i < 8; i++) { input.axis = { x: 1, y: 0 }; input.tap('Space'); G.tick(DT); run(G, 0.45, { passive: true }); }
+  for (let i = 0; i < 8; i++) { input.axis = { x: 1, y: 0 }; input.tap('KeyC'); G.tick(DT); run(G, 0.45, { passive: true }); }
   assert((counts['player:roll'] || 0) >= 8, `every roll accepted, none refused (${counts['player:roll'] || 0})`);
   assert(!('stamina' in game.player) && !('maxStamina' in game.player), 'player has no stamina fields');
   run(G, 3, { passive: true });
@@ -690,12 +693,106 @@ async function scenarioDie() {
   return G;
 }
 
+// ================================================================== scenario: jump
+async function scenarioJump() {
+  out('\n== scenario JUMP (Space = jump · C = backstep / roll) ==');
+  const G = build();
+  const { game, input, counts } = G;
+  const p = game.player;
+  run(G, 0.6);
+  input.click(0);
+  G.tick(DT);
+  assert(game.state === 'explore', 'click → explore');
+  run(G, 0.2, { passive: true });
+  assert(p.grounded && p.position.y === 0, 'starts grounded on the flat world');
+
+  // tap = short hop; no dodge event
+  const roll0 = counts['player:roll'] || 0;
+  input.tap('Space');
+  G.tick(DT);
+  assert(p.state === 'jump' && !p.grounded && p.vy > 0, `Space starts a jump (${p.state}, vy ${p.vy.toFixed(2)})`);
+  let tapMax = 0;
+  for (let i = 0; i < 120 && !(p.grounded && p.state !== 'jump'); i++) {
+    G.tick(DT);
+    tapMax = Math.max(tapMax, p.position.y);
+  }
+  run(G, 0.3, { passive: true });
+  assert(tapMax > 0.25 && tapMax < 1.2, `tap jump is a short hop (apex ${tapMax.toFixed(2)} m)`);
+  assert(p.grounded && p.position.y === 0 && p.vy === 0, 'tap jump lands and clears vertical velocity');
+  assert((counts['player:roll'] || 0) === roll0, 'Space no longer rolls');
+
+  // hold = higher jump
+  input.hold('Space');
+  G.tick(DT);
+  let holdMax = 0;
+  for (let i = 0; i < 180; i++) {
+    G.tick(DT);
+    holdMax = Math.max(holdMax, p.position.y);
+    if (i > 30 && p.grounded && p.state === 'land') break;
+  }
+  input.release('Space');
+  run(G, 0.3, { passive: true });
+  assert(holdMax > tapMax + 0.25, `holding Space jumps higher (${tapMax.toFixed(2)} → ${holdMax.toFixed(2)} m)`);
+  assert((counts['player:jump'] || 0) >= 2 && (counts['player:land'] || 0) >= 2, 'player:jump + player:land emitted');
+
+  // C keeps the old dodge: standing = backstep, moving = roll
+  input.tap('KeyC');
+  G.tick(DT);
+  assert(p.state === 'roll' && p.rollBack === true, `C standing → backstep (${p.state})`);
+  run(G, 0.7, { passive: true });
+  input.axis = { x: 1, y: 0 };
+  input.tap('KeyC');
+  G.tick(DT);
+  assert(p.state === 'roll' && p.rollBack === false, `C moving → roll (${p.state})`);
+  input.axis = { x: 0, y: 0 };
+  run(G, 0.7, { passive: true });
+  return G;
+}
+
+// ================================================================== scenario: platform foundation
+async function scenarioPlatform() {
+  out('\n== scenario PLATFORM (height-aware boxes + fall recovery) ==');
+  const G = build();
+  const { game, input } = G;
+  const p = game.player;
+  run(G, 0.6);
+  input.click(0);
+  G.tick(DT);
+  run(G, 0.2, { passive: true });
+
+  // A box is solid from the side while the feet are below its top, but clears once the feet are above.
+  const c = new Colliders();
+  c.addBox(0, 0, 1, 1, 0.6);
+  const low = { x: 0, y: 0, z: 0 };
+  c.resolve(low, 0.45, Infinity, 0, 1.85);
+  assert(Math.abs(low.z) > 0.5, `low body is pushed out of a platform (${low.z.toFixed(2)})`);
+  const high = { x: 0, y: 0.7, z: 0 };
+  c.resolve(high, 0.45, Infinity, 0.7, 2.55);
+  assert(high.x === 0 && high.z === 0, 'body above the platform top clears the box');
+
+  // Falling through a hole returns to the last safe point with the small fall cost.
+  p.debug.teleport(22, 22);
+  run(G, 0.2, { passive: true });
+  p._safe.x = 22;
+  p._safe.y = 0;
+  p._safe.z = 22;
+  const ground = game.world.groundHeightAt;
+  const hp0 = p.hp;
+  game.world.groundHeightAt = () => null;
+  for (let i = 0; i < 180 && p.hp === hp0; i++) G.tick(DT);
+  game.world.groundHeightAt = ground;
+  assert(p.hp === hp0 - 10, `pit fall costs 10 HP (${hp0} → ${p.hp})`);
+  assert(Math.hypot(p.position.x - 22, p.position.z - 22) < 0.1 && p.position.y === 0, 'pit fall returns to the last safe ground');
+  assert(p.grounded && p.alive, 'pit fall recovers grounded and alive');
+  return G;
+}
+
 // ================================================================== scenario: breath (a stream)
 async function scenarioBreath() {
   out('\n== scenario BREATH (forced breath: stand in it, roll into it, roll out of it) ==');
   const G = build();
   const { game, input, counts } = G;
-  run(G, 0.6); input.tap('Space'); G.tick(DT);
+  run(G, 0.6); input.tap('KeyC'); G.tick(DT);
   run(G, 30, { attack: false }, () => game.state === 'boss');
   assert(game.state === 'boss', 'walked into the fight');
   const d = game.dragon, p = game.player;
@@ -743,7 +840,7 @@ async function scenarioBreath() {
       rollT = game.time;
       const a = d.yaw + Math.PI / 2;
       input.axis = { x: Math.sin(a), y: -Math.cos(a) };
-      input.tap('Space');
+      input.tap('KeyC');
     }
     G.tick(DT);
     if (rollT > 0 && game.time > rollT + 0.8) break;
@@ -762,7 +859,7 @@ async function scenarioGate() {
   out('\n== scenario GATE (shells in flight when the wyrm dies) ==');
   const G = build();
   const { game, input, counts } = G;
-  run(G, 0.6); input.tap('Space'); G.tick(DT);
+  run(G, 0.6); input.tap('KeyC'); G.tick(DT);
   run(G, 30, { attack: false }, () => game.state === 'boss');
   const d = game.dragon;
   const p = game.player;
@@ -1022,13 +1119,13 @@ async function scenarioRed() {
   place(G, 6);
   const rp = forceAttack(G, 'tail', { answer: 'parry' });
   assert(rp.res === RESULT.HIT && evn(rp, 'player:parry') === 0, `red tail is not parryable (got ${rp.res})`);
-  // perfect dodge: Space 0.1 s before impact → the plunge onto the wyrm's head (slow-mo at the
+  // perfect dodge: C 0.1 s before impact → the plunge onto the wyrm's head (slow-mo at the
   // vanish), then the landing in front of the head with the crit window open (scenario PLUNGE
   // covers the move itself)
   settle(G);
   place(G, 6);
   const pd = forceAttack(G, 'tail', { answer: 'dodge', settle: 1 });
-  out(`   tail dodge: Space ${(pd.pressLead ?? NaN).toFixed(3)} s before · result ${pd.res} · state ${p.state} · slow-mo x${game.hitstopScale} for ${game.hitstopTimer.toFixed(2)} s`);
+  out(`   tail dodge: C ${(pd.pressLead ?? NaN).toFixed(3)} s before · result ${pd.res} · state ${p.state} · slow-mo x${game.hitstopScale} for ${game.hitstopTimer.toFixed(2)} s`);
   assert(pd.res === RESULT.PERFECT, `perfect dodge → 'perfectDodge' (got ${pd.res})`);
   assert(evn(pd, 'player:perfectDodge') === 1 && evn(pd, 'player:ghostep') === 1, 'player:perfectDodge + player:ghostep emitted');
   assert(pd.hpAtHit === pd.hp0, 'no damage on a perfect dodge');
@@ -1789,7 +1886,7 @@ async function scenarioHero() {
   input.release('ShiftLeft');
   input.axis = { x: 0, y: 0 };
   go(0.4);
-  input.tap('Space');
+  input.tap('KeyC');
   go(0.9);
   for (let k = 0; k < 3; k++) { input.click(0); go(0.45); }
   go(0.8);
@@ -1993,8 +2090,8 @@ async function scenarioTouch() {
 
   fightSetup(G);
   const B = (id) => cls(`tc-${id}`);
-  const atk = B('attack'), blk = B('block'), dge = B('dodge'), flask = B('flask'), lock = B('lock'), pause = B('pause'), zone = cls('tc-zone');
-  assert(atk && blk && dge && flask && lock && pause && zone, 'stick zone + ATTACK / BLOCK / DODGE / FLASK / LOCK / || built');
+  const atk = B('attack'), blk = B('block'), jmp = B('jump'), dge = B('dodge'), flask = B('flask'), lock = B('lock'), pause = B('pause'), zone = cls('tc-zone');
+  assert(atk && blk && jmp && dge && flask && lock && pause && zone, 'stick zone + ATTACK / BLOCK / JUMP / DODGE / FLASK / LOCK / || built');
   run(G, 0.2, { passive: true });
   assert(!cls('tc-root').classList.contains('off'), 'controls shown in the fight');
   // auto-aim: game.mouseGround sits on the dragon's lock point
@@ -2035,6 +2132,14 @@ async function scenarioTouch() {
   touch('pointerup', dge, 13);
   frames(0.8);
   assert(rolled && c('player:roll') === r0 + 1, `DODGE → roll (state ${p.state})`);
+  // JUMP → airborne, then back down
+  settle(G); place(G, 8);
+  touch('pointerdown', jmp, 24);
+  frames(0.12);
+  const jumped = p.state === 'jump' && p.position.y > 0.1;
+  touch('pointerup', jmp, 24);
+  frames(1.2);
+  assert(jumped && p.grounded && p.position.y === 0, `JUMP → airborne and back down (${p.state}, y ${p.position.y.toFixed(2)})`);
   // BLOCK tapped just before the bite lands → parry (timed from the attack's own tell / flash)
   settle(G); place(G, 6);
   let impactT = null;
@@ -2475,7 +2580,7 @@ async function scenarioPlungeReact() {
   return G;
 }
 
-const SCENARIOS = { gate: scenarioGate, hero: scenarioHero, breath: scenarioBreath, parry: scenarioParry, block: scenarioBlock, reach: scenarioReach, red: scenarioRed, plunge: scenarioPlunge, deflect: scenarioDeflect, lab: scenarioLab, strings: scenarioStrings, plungeReact: scenarioPlungeReact, timing: scenarioTiming, fire: scenarioFire, win: scenarioWin, die: scenarioDie, touch: scenarioTouch, herolook: scenarioHeroLook, probe: scenarioProbe };
+const SCENARIOS = { gate: scenarioGate, hero: scenarioHero, jump: scenarioJump, platform: scenarioPlatform, breath: scenarioBreath, parry: scenarioParry, block: scenarioBlock, reach: scenarioReach, red: scenarioRed, plunge: scenarioPlunge, deflect: scenarioDeflect, lab: scenarioLab, strings: scenarioStrings, plungeReact: scenarioPlungeReact, timing: scenarioTiming, fire: scenarioFire, win: scenarioWin, die: scenarioDie, touch: scenarioTouch, herolook: scenarioHeroLook, probe: scenarioProbe };
 const runs = [];
 const OPT_IN = new Set(['probe']); // run only when named
 for (const [name, fn] of Object.entries(SCENARIOS)) if (SCEN === name || (SCEN === 'all' && !OPT_IN.has(name))) runs.push(await fn());

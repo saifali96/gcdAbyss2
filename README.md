@@ -27,7 +27,8 @@ npm run build      # rebuilds dist/index.html
 | **Mouse** | aim / facing |
 | **Left click** | light attack (3-hit combo) · **hold & release** = charged heavy |
 | **Right click** | **hold** = block · **tap just before impact** = parry |
-| **Space** | dodge roll (i-frames) · just before impact = perfect dodge → **Ghostep** |
+| **Space** | jump (tap = hop, hold = higher) |
+| **C** | dodge roll (i-frames) · just before impact = perfect dodge → **Ghostep** |
 | **Shift** | sprint |
 | **F** | drink flask (heal) |
 | **Tab / middle click** | lock on |
@@ -43,6 +44,7 @@ Portrait shows a "rotate your phone" screen and pauses.
 | **Left thumb: stick** | move (floats under your thumb) · push to the rim = sprint |
 | **ATTACK** (big) | tap = light combo · **hold & release** = charged thrust |
 | **BLOCK** | **hold** = block · **tap just before impact** = parry |
+| **JUMP** | tap = hop · hold = higher |
 | **DODGE** | dodge roll · just before impact = Ghostep |
 | **FLASK · LOCK · \|\|** | drink flask · lock on · pause |
 | **Tap the prompt** | rest at the bonfire / fight again |
@@ -61,6 +63,12 @@ Walk north from the bonfire into the stone circle and the wyrm wakes. Every atta
 Every tell flashes ~0.35 s before impact. Parries and hits fill the wyrm's gold posture bar; when it
 breaks, crits land. Below half health it ignites, roars a shock ring, gets faster and starts leaping.
 
+## Platform course (prototype)
+East of the bonfire is a small traversal course: a low hurdle, two pits and three rising stone
+slabs. Jump with **Space** (hold for height); **C** is still the combat dodge. Falling into a pit
+returns you to the last safe ground at the cost of 10 HP. This is the first test of the height-aware
+platform layer; checkpoints and a full platformer zone come later.
+
 ## The Lab (debug mode)
 `?lab` in the URL or **F1** (or the floating **LAB** button at the top, on phones) opens the Lab: trigger any ability (1–9), loop abilities, jump to phase 2,
 stagger / posture break / kill / reset, god mode, infinite flasks, slow-mo and frame stepping, hitbox
@@ -77,9 +85,10 @@ overlay and a parry/dodge timing trainer. See [src/dev/README.md](src/dev/README
 ## Tweaking
 - Wyrm HP, attack tells/timings/damage, posture, opening cooldowns: `src/entities/dragon/tuning.js`
 - Parry / block / dodge windows, posture rules: `src/combat/rules.js`
-- Hero speed, roll i-frames, flasks: `TUNE` in `src/entities/player/player.js`;
+- Hero speed, roll i-frames, flasks, **jump** (`TUNE.jump`): `src/entities/player/player.js`;
   swing damage/timings in `src/entities/player/combat.js`
 - Camera pitch/distance, arena size, quality presets: `src/core/config.js`
+- Platform course layout / holes: `COURSE` in `src/world/course.js`
 - Glyph ramps for the ASCII grid: `src/render/glyphs.js`; grid pass: `src/render/pipeline.js`
 
 Dev console aids (dev server): `__game` (everything), `__tick(dt, frames)` (step the sim),
@@ -100,7 +109,7 @@ deploys to Vercel. Agents start with [CLAUDE.md](CLAUDE.md); history lives in
 ```
 src/core      config, input, camera rig, math, rng, events
 src/render    glyph atlases, shared shader library, materials, particles, lights, frame pipeline
-src/world     ground, grass meadow, forest/stones/bones/bonfire, scorch map, atmosphere, colliders
+src/world     ground, grass meadow, forest/stones/bones/bonfire, platform course, scorch, atmosphere, colliders
 src/combat    shared combat rules (tells, block / parry / dodge windows, posture)
 src/entities  player/  dragon/
 src/ui        HUD, tells, call-outs   src/game   game flow (title, boss intro, death, victory)

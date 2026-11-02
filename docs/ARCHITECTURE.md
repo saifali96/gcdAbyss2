@@ -56,7 +56,7 @@ hazards (`dragon.hazards.update`, guarded).
 | `viewOverride` | `null` or `{ pos, target, focus? }` — camera override applied by main.js after the rig (see Frame order). Only the Lab model viewer writes it. |
 | `lights` | `add({x,y,z,color:[r,g,b],intensity,radius,life,fade,fadeIn,flicker})` → light (mutable `x,y,z`, `.set()`, `.kill()`) |
 | `fx.add` / `fx.alpha` | glyph particles, additive-HDR / alpha-blended. `spawn({x,y,z,vx,vy,vz,life,size,sizeEnd,glyph,color,colorEnd,alpha,alphaEnd,gravity,drag,spin,rot,flicker,stretch})`. `glyph`: char, string of chars (random pick) or atlas index. |
-| `world` | `resolve(pos, radius, bound)` circle collision; `setPusher(slot, x, y, z, r)` grass trample (slot 0 = player, 1–9 = dragon; y > 1.5 = airborne, ignored); `clearPushers(from, to)`; `gust(x, z, strength 0..2, radius)`; `scorch.burnCircle(x, z, r, burn 0..1, heat 0..1)`, `scorch.reset()`; `colliders.blocked(ax,az,bx,bz)`; `setGrassQuality(count)` (instanced grass blades drawn; main.js applies the quality preset); `bonfire {x,z}`; `nest {x,z}`; `atmosphere.setBonfireLit(bool)`; Lab only: `debug.setVisible(bool)` hides / restores the environment (ground, grass, forest group = trees, stones, flagstones, nest bones, bonfire; atmosphere paused and in-flight particles in `fx.*` dropped; the exact previous `visible` flags come back; lights, scorch and colliders untouched), `debug.visible` |
+| `world` | `resolve(pos, radius, bound)` height-aware circle/box collision (a body above a box top clears it; `pos.y` is the foot height); `groundHeightAt(x, z, fromY)` ground / platform top, `null` over a hole; `colliders.addBox(x,z,hx,hz,top,base,tag)`; `setPusher(slot, x, y, z, r)` grass trample (slot 0 = player, 1–9 = dragon; y > 1.5 = airborne, ignored); `clearPushers(from, to)`; `gust(x, z, strength 0..2, radius)`; `scorch.burnCircle(x, z, r, burn 0..1, heat 0..1)`, `scorch.reset()`; `colliders.blocked(ax,az,bx,bz)`; `setGrassQuality(count)` (instanced grass blades drawn; main.js applies the quality preset); `course { platforms, holes }`, `bonfire {x,z}`; `nest {x,z}`; `atmosphere.setBonfireLit(bool)`; Lab only: `debug.setVisible(bool)` hides / restores the environment (ground, grass, forest group = trees, stones, flagstones, nest bones, bonfire; course; atmosphere paused and in-flight particles in `fx.*` dropped; the exact previous `visible` flags come back; lights, scorch and colliders untouched), `debug.visible` |
 | `player`, `dragon`, `hud`, `audio`, `flow`, `lab` | the modules below |
 | `state` | owned by flow: `'title' | 'explore' | 'bossIntro' | 'boss' | 'dead' | 'victory' | 'paused'` |
 | `time`, `realTime`, `dt`, `realDt`, `timeScale`, `fps` | clocks |
@@ -258,9 +258,10 @@ object3d: THREE.Object3D;  position: THREE.Vector3 (=== object3d.position);  yaw
                                        // lift (x / z stay the ground point under him)
 name = 'Wanderer'
 hp, maxHp, flasks, maxFlasks: number   // (v0.2: NO stamina) TUNE: 160 HP, 5 flasks of +70 HP
-state: string   // 'idle'|'run'|'sprint'|'roll'|'attack'|'charge'|'heavy'|'block'|'parry'|'ghostep'|'plunge'|'heal'|'stagger'|'guardBreak'|'knockdown'|'dead'
+state: string   // 'idle'|'run'|'sprint'|'jump'|'land'|'roll'|'attack'|'charge'|'heavy'|'block'|'parry'|'ghostep'|'plunge'|'heal'|'stagger'|'guardBreak'|'knockdown'|'dead'
                 //  ('attack' = light sweeps + the slam finisher, 'heavy' = the released charge thrust,
                 //   'ghostep' = a perfect dodge without the plunge, 'plunge' = the head-stab, contract 2)
+vy, grounded, groundY, airT, landT: number/bool   // vertical motion; groundY comes from world.groundHeightAt
 blocking: boolean                      // RMB held and able to block
 critTimer: number                      // > 0 while the crit window is open (after a perfect dodge / the plunge's landing)
 lockOn: boolean                        // toggled by Tab / middle mouse; facing tracks dragon.lockPoint
@@ -286,8 +287,9 @@ parries), `rmb { held, upT, parryT, edge, chain }`.
 Controls (only while `game.state` ∈ {`explore`,`bossIntro`,`boss`}): WASD move · mouse aim · LMB tap =
 light combo (sweep → backhand sweep → two-handed slam finisher), LMB hold ≥ 0.3 s then release =
 charged lunging thrust · LMB tap with a posture-broken wyrm's head within 9 m = the execution ·
-RMB hold = block, RMB tap before impact = parry · Space = dodge roll · Shift = sprint · F = flask ·
-Tab / MMB = lock-on. (E is flow's.)
+RMB hold = block, RMB tap before impact = parry · Space = jump (hold for height) · C = dodge roll ·
+Shift = sprint · F = flask · Tab / MMB = lock-on. (E is flow's.)
+Jumping uses `world.groundHeightAt`; below `CONFIG.world.killY` the hero returns to the last safe ground and loses 10 HP.
 Drawn body vs gameplay body (ADR-017): the root draws the hero `HERO_SCALE` (1.2) tall and leaned
 away from the camera (`model.js` `LEAN`, `installLean`). The animator runs with `lean.on = false`
 (plain upright 1.85 m body, so IK and ground clamps work in metres); the drawn transform is applied
@@ -962,7 +964,8 @@ timings are the real device's):
 | stick (left thumb, floats under the thumb in the left 42 % × lower 74 %) | `setVirtualAxis` | analog: dead zone 0.16, full run at 0.62 of the 52 px travel; ≥ 0.94 (rim) holds `ShiftLeft` = sprint (off below 0.86) |
 | ATTACK | `Mouse0` | tap = light combo, hold ≥ 0.3 s = charge, release = thrust; shows an ASCII charge meter `[###...]` |
 | BLOCK | `Mouse2` | hold = block, tap just before impact = parry |
-| DODGE | `Space` | roll / perfect dodge |
+| JUMP | `Space` | jump (hold for height) |
+| DODGE | `KeyC` | roll / perfect dodge |
 | FLASK · LOCK · PAUSE (glyph `\|\|`) | `KeyF` · `Tab` · `Escape` | flask count, LOCK lit while locked on |
 | the HUD prompt | `Key<letter>` from its `[E]` / `[R]` token | rest at the bonfire / fight again |
 | a bare-screen tap on title / death | `Mouse0` | "press any key" |
@@ -994,7 +997,9 @@ Player → hud/audio/fx/flow:
   `player:ghostep {x, z}` (with every perfect dodge; for the plunge x/z = the hang point above the head),
   `player:plunge {execution}` (the dive starts; also an execution), `player:plungeHit {damage, execution}` (the blade
   meets the head, once per plunge; damage = what onPlunge returned; also a `player:hitDragon` with kind 'plunge' when
-  it dealt damage), `player:roll {backstep}`, `player:heal {amount, flasks}`, `player:noFlask`, `player:died`,
+  it dealt damage),
+  `player:jump {x, y, z, vy}` (takeoff), `player:land {x, y, z, impact}`,
+  `player:roll {backstep}`, `player:heal {amount, flasks}`, `player:noFlask`, `player:died`,
   `player:footstep {x, z, sprint}` (a planted foot's touchdown while moving, and the thrust dash's
   two bounding steps), `player:lockOn {on}`
 Dragon (any attacker) → hud/audio/flow:

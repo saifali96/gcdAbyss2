@@ -323,6 +323,55 @@ within a few cm; visual size changes hang off the gameplay joints.
   compare) live in the session scratchpad; move them into the repo.
 - **Next:** the owner reviews PR #4's preview; on approval, merge and release.
 
+## 2026-11-03 — Session 4d: platform foundation
+**Goal:** make the jump physical: platforms you can land on, obstacles you can clear and pits you fall into.
+
+**Done:**
+- `Colliders` now supports **boxes with a top** and a vertical query: a body whose feet are above a
+  box top walks over it, while a body below is pushed out. Existing stone/trunk circles keep their
+  infinite height by default.
+- `src/world/course.js`: a small traversal course east of the bonfire — one hurdle, two pits
+  and three rising slabs (tops 0.55 → 1.0 → 1.7 → 2.15 m). The same data drives rendering, grass
+  masking, ground queries and colliders.
+- `ground.js` cuts the pit circles out of the ground plane (`uHoles`), so the world void shows
+  through; grass density is masked over pits and platform footprints.
+- Player: `world.groundHeightAt()` now drives landing, edge departure and pits. Falls below
+  `CONFIG.world.killY` return to the last grounded point and cost 10 HP; `_safe` tracks that point.
+- Tests: new `platform` scenario (box side/clearance, pit fall cost + safe return) and the jump
+  tests still pass.
+
+**Verification:** `npm test` ALL PASSED; browser at LOW quality: course visibly renders, dropping
+onto the first slab lands at y=1.0, walking into its side is blocked, dropping above it clears the
+box, a pit fall returns to the spawn at 150/160 HP.
+
+**Open / next:** course visuals are deliberately blocky; next pass can use carved/crisp glyph
+materials, add a checkpoint/start marker and tune the jump distances against the 1.0 → 1.7 → 2.15 m
+steps.
+
+---
+
+## 2026-11-02 — Session 4c: jump foundation
+**Goal:** start the 3D ASCII platformer direction: make Space jump, keep the dodge on a side key, and
+add the vertical-motion hook the later platform / hole layer will use.
+
+**Done:**
+- `Player`: vertical state (`position.y`, `vy`, `grounded`, `groundY`, `airT`, `coyoteT`,
+  `jumpBufferT`), variable-height jump (hold Space), air control, coyote time and jump buffer;
+  `_integrate()` now applies gravity and lands through `world.groundHeightAt()`. Flat ground today.
+- `Space` = jump; `C` = the old backstep / roll (the roll i-frame windows and poses are untouched).
+  New `player:jump` / `player:land` events; procedural jump + landing dust and audio.
+- `HeroAnimator`: `jump` / `land` clips with rising / apex / falling blends; coat/hair keep their
+  existing springs, so they lag the vertical motion for free.
+- Touch: new JUMP button (Space); DODGE now feeds KeyC; title / pause / HUD control references updated.
+- Tests: new `jump` scenario (tap vs hold apex, landing reset, no Space roll, C backstep / roll);
+  the dodge bot and breath / red / touch scenarios now use KeyC.
+
+**Verification:** `npm test` ALL PASSED; `node --check` clean. Browser check at LOW quality: hold
+Space reaches y≈1.53 m, lands back at y=0, no console errors.
+
+**Open / next:** Phase 3 platform foundation (height-aware colliders, platforms, holes, test course);
+optional ground shadow / airborne marker for landing readability.
+
 ---
 
 ## 2026-11-02 — Session 4b: the hero shows his details in game

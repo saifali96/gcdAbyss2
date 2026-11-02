@@ -9,6 +9,7 @@ export const CONFIG = {
     worldExtent: 160, // square size covered by grass/scorch/shadows
     bonfire: { x: 0, z: 25.5 },
     playerSpawn: { x: 0.6, z: 23.8 },
+    killY: -8, // fall below this → return to the last safe ground
     dragonSleep: { x: 3, z: -10, yaw: 2.4 }, // curled up beside the bone pile, head toward the SW
     bossTriggerZ: 6, // crossing north of this line (or getting within wakeRadius) wakes the dragon
     wakeRadius: 13,
