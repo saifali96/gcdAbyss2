@@ -131,7 +131,8 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` planned
 - [x] A small platform test course (raised slabs, gap, respawn)
 - [x] Course art pass: carved glyph materials, start pad, checkpoints
 - [x] Standalone platform world (`?platform`): no boss arena, own spawn/area/HUD
-- [ ] Full platformer zone / camera and gap-readability tuning
+- [x] Platform camera profile: 54°, 28 m default, 20–42 m zoom
+- [~] Longer course (nine slabs, four pits, summit) and full level layout
 
 ## M2 — RPG foundations (v0.3)
 - [ ] Actor base class shared by player / enemies / NPCs; data-driven enemy definitions

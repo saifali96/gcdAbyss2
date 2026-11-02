@@ -65,11 +65,11 @@ breaks, crits land. Below half health it ignites, roars a shock ring, gets faste
 
 ## Platform world (prototype)
 Open **http://localhost:5173/?platform** (or append `?world=platform`) for the standalone traversal
-world. It has its own ground, grass, carved start pad, low hurdle, two pits and three rising stone
+world. It has its own ground, grass, carved start pad, low hurdle, four pits and nine rising stone
 slabs; the boss arena is not built. Jump with **Space** (hold for height); **C** is still the combat
-dodge. The start pad and each slab are checkpoints; falling into a pit returns you to the last one at
-the cost of 10 HP. This is the first test of the height-aware platform layer; a full platformer zone
-comes later.
+dodge. The start pad, every slab and the summit are checkpoints; falling into a pit returns you to
+the last one at the cost of 10 HP. This is the first test of the height-aware platform layer; the
+full platformer zone comes later.
 
 ## The Lab (debug mode)
 `?lab` in the URL or **F1** (or the floating **LAB** button at the top, on phones) opens the Lab: trigger any ability (1–9), loop abilities, jump to phase 2,
@@ -77,7 +77,8 @@ stagger / posture break / kill / reset, god mode, infinite flasks, slow-mo and f
 overlay and a parry/dodge timing trainer. See [src/dev/README.md](src/dev/README.md).
 
 ## How the look works (short version)
-- **Camera:** fixed-yaw, steep (58°) top-down perspective like Ansenjeo's.
+- **Camera:** fixed-yaw, steep top-down perspective like Ansenjeo's (58° boss arena, 54° and closer
+  in the platform world).
 - **One character grid:** the scene renders to an HDR target whose alpha tags each pixel's class;
   a post pass turns the whole frame into a pixel-exact ASCII grid — grass (`| / \ ' Y V` strokes
   from a procedural meadow, trampled, gusted and burnt), stone (outlined), foliage, and creatures,
@@ -89,7 +90,8 @@ overlay and a parry/dodge timing trainer. See [src/dev/README.md](src/dev/README
 - Parry / block / dodge windows, posture rules: `src/combat/rules.js`
 - Hero speed, roll i-frames, flasks, **jump** (`TUNE.jump`): `src/entities/player/player.js`;
   swing damage/timings in `src/entities/player/combat.js`
-- Camera pitch/distance, arena size, quality presets: `src/core/config.js`
+- Camera pitch/distance, arena size, quality presets: `src/core/config.js` (`camera.platform` for
+  the traversal world)
 - Platform course layout / holes: `COURSE` in `src/world/course.js`
 - Glyph ramps for the ASCII grid: `src/render/glyphs.js`; grid pass: `src/render/pipeline.js`
 

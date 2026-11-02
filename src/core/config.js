@@ -33,6 +33,14 @@ export const CONFIG = {
     mobileMaxDistance: 34,
     mobileMaxExtraZoom: 3,
     mobileMaxSide: 600,
+    // ?platform profile: closer and a little flatter than the boss camera, so gaps and landings
+    // read better from the iso view. main.js copies these into the camera config before boot.
+    platform: {
+      pitch: (54 * Math.PI) / 180,
+      distance: 28,
+      minDistance: 20,
+      maxDistance: 42,
+    },
   },
 
   // Touch controls (src/ui/touch.js). Sizes in CSS px.

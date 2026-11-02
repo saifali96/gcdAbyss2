@@ -32,7 +32,14 @@ async function boot() {
       return false;
     }
   })();
-  if (platform) CONFIG.world.playerSpawn = CONFIG.world.platformSpawn;
+  if (platform) {
+    CONFIG.world.playerSpawn = CONFIG.world.platformSpawn;
+    const c = CONFIG.camera.platform;
+    CONFIG.camera.pitch = c.pitch;
+    CONFIG.camera.distance = c.distance;
+    CONFIG.camera.minDistance = c.minDistance;
+    CONFIG.camera.maxDistance = c.maxDistance;
+  }
 
   const canvas = document.getElementById('game');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });

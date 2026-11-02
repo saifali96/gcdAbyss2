@@ -8,7 +8,8 @@ hazards, keep-in-view camera).
 
 ## Conventions
 - Units: meters, seconds, radians. **Y up**, ground plane y = 0 (flat).
-- Camera looks north: **screen-up = world −Z**, screen-right = +X. Fixed yaw, ~58° pitch.
+- Camera looks north: **screen-up = world −Z**, screen-right = +X. Fixed yaw, ~58° pitch in the
+  boss arena; `?platform` uses the closer/flatter profile (54°, 28 m default) from `CONFIG.camera.platform`.
 - Models face local **+Z**. `yaw` rotates about Y; facing vector = `(sin yaw, 0, cos yaw)`;
   `yawTo(fx, fz, tx, tz)` in `core/math.js`.
 - All shader colours are linear HDR. See `docs/STYLE.md` for the look, `docs/COMBAT.md` for combat.

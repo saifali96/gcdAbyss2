@@ -1934,6 +1934,7 @@ export class Player {
           this.checkpoint = cp.id;
           this.game.hud?.log?.(`Checkpoint: ${cp.label}.`, 'system');
           this.fx.dust(cp.x, cp.z, 10, 0.9, cp.y + 0.08);
+          if (cp.finish) this.game.hud?.banner?.('THE BROKEN STEPS CLEARED', 'area', { sub: 'The summit is yours' });
         }
       }
     } else {

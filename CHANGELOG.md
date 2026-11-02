@@ -126,9 +126,10 @@ Three pieces of work since 0.4.0:
 - `world.groundHeightAt(x, z, fromY)` and `world.setPusher` now receives the player's height:
   the vertical hook for platforms and holes.
 - **Platform world** (`?platform` / `?world=platform`): a standalone traversal zone with its own
-  ground, grass, carved start pad, low hurdle, two pits and three rising stone slabs. Height-aware
-  box colliders, grass/ground holes and fall recovery (10 HP); the start pad and each slab are
-  checkpoints. The default world is the boss arena again, without the course.
+  ground, grass, carved start pad, low hurdle, four pits and nine rising stone slabs ending at the
+  summit. Height-aware box colliders, grass/ground holes and fall recovery (10 HP); the start pad,
+  slabs and summit are checkpoints. The default world is the boss arena again, without the course.
+- Platform camera profile: 54° pitch, 28 m default distance (20–42 m zoom), for gap readability.
 
 ### Changed
 - **Dodge is now C** (standing = backstep, moving = roll); Space is jump. Touch controls gain a
