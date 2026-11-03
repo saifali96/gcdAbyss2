@@ -321,6 +321,22 @@ export const SFX = {
     },
   },
 
+  waterStep: {
+    prio: 1, rev: 0.08, gap: 0.06,
+    play(v, t, o) {
+      const k = o.sprint ? 1.5 : 1;
+      // wet slap + a short bubbly tail, clearly different from the dry footstep
+      burst(v, t, 'white', 'bandpass', rnd(1100, 1900), 1.0, 0.16 * k, rnd(0.055, 0.09), 0.003);
+      thump(v, t + 0.008, 160, 70, 0.1, 0.32 * k, 0.12);
+      const b = v.osc('sine', rnd(320, 430), t + 0.015, t + 0.16);
+      glide(b.frequency, t + 0.015, rnd(320, 430), rnd(520, 680), 0.12);
+      const bg = v.gain(0);
+      env(bg.gain, t + 0.015, [[0, 0], [0.02, 0.045], [0.16, 0]]);
+      b.connect(bg).connect(v.out);
+      burst(v, t + 0.02, 'white', 'highpass', 2600, 0.7, 0.05, rnd(0.1, 0.2), 0.002);
+    },
+  },
+
   heal: {
     prio: 3, rev: 0.35, gap: 0.5,
     play(v, t) {

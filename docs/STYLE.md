@@ -316,7 +316,8 @@ section), `player/fx.js` (the plunge).
   reflection pass uses an unlit vertex-colour override so stone/tree/hero silhouettes stay readable
   from the mirror side.
 - **Ripples:** curved `( )` strokes, `~` / `-` / `=` dashes and sparse dots; the wave phase picks
-  the glyph, not a fixed stamp. The hero's wake (`uRipple`) adds concentric rings, and the moon disc
-  uses a real cratered NASA/JPL Galileo texture with bright rim/maria detail.
+  the glyph, not a fixed stamp. The hero's wake (`uRipple`) adds soft irregular rings and a small
+  splash impulse on each water footstep. The moon has its own finer 4×7 px glyph grid, driven by a
+  real cratered NASA/JPL Galileo texture, so it reads as high/medium-resolution ASCII.
 - **Shore:** a lobed non-circular lake with 18 uneven carved boulders; grass is absent under the
   water and the minimap follows the same outline.

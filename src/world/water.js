@@ -33,6 +33,7 @@ const WATER_FRAG = /* glsl */ `
   uniform sampler2D uMoonTex;
   uniform vec2 uResolution;
   uniform vec2 uCell;
+  uniform vec2 uMoonCell;
   uniform float uTime;
   uniform vec4 uGlyphA;
   uniform vec4 uGlyphB;
@@ -68,13 +69,14 @@ const WATER_FRAG = /* glsl */ `
     // travelling ripples + the hero's wake
     vec2 rp = p - uRipple.xy;
     float rd = length(rp);
-    float wake = sin(rd * 5.6 - t * 4.2) * exp(-rd * 0.42) * uRipple.z;
+    float angle = atan(rp.y, rp.x + 1e-4);
+    float wake = sin(rd * 5.6 - t * 4.2 + sin(angle * 3.0) * 0.7) * exp(-rd * 0.42) * uRipple.z;
     float w = sin(p.x * 1.3 + p.y * 0.7 + t * 1.15)
             + sin(p.y * 1.9 - p.x * 0.8 - t * 1.45)
             + sin((p.x + p.y) * 3.1 + t * 0.6) * 0.4
-            + sin(rd * 4.8 - t * 3.1) * uRipple.z * 0.55;
-    vec2 distort = vec2(w * 0.0014, cos(w * 1.3 + t) * 0.0011);
-    distort += normalize(rp + vec2(1e-4)) * wake * 0.0022;
+            + sin(rd * 4.8 - t * 3.1) * uRipple.z * 0.28;
+    vec2 distort = vec2(w * 0.0012, cos(w * 1.3 + t) * 0.0009);
+    distort += normalize(rp + vec2(1e-4)) * wake * 0.0012;
     vec3 refl = texture2D(tDiffuse, clamp(uv + distort, 0.002, 0.998)).rgb;
     float l = clamp(luma(refl), 0.0, 1.6);
 
@@ -85,6 +87,23 @@ const WATER_FRAG = /* glsl */ `
     float moonLum = dot(moonTex.rgb, vec3(0.333));
     float moon = (1.0 - smoothstep(uMoonSpot.z * 0.94, uMoonSpot.z, md))
       * smoothstep(0.015, 0.09, max(max(moonTex.r, moonTex.g), moonTex.b));
+    // The moon gets its own smaller grid: high/medium-resolution ASCII with the real crater map.
+    if (moon > 0.02) {
+      vec2 mcell = floor(px / uMoonCell);
+      vec2 mlocal = fract(px / uMoonCell);
+      float mh = hash12(mcell + floor(t * 0.12));
+      float midx = moonLum < 0.3 ? uGlyphC.x
+        : moonLum < 0.52 ? uGlyphC.y
+        : moonLum < 0.76 ? uGlyphC.z : uGlyphC.w;
+      if (moonLum > 0.55 && mh > 0.82) midx = uGlyphC.x; // a few dark crater cells
+      float mm = glyphGrad(midx, mlocal, dFdx(px / uMoonCell), dFdy(px / uMoonCell));
+      float mShade = 0.16 + 0.84 * pow(max(moonLum, 0.0), 1.7);
+      vec3 mcol = moonTex.rgb * (0.35 + 0.95 * mShade) * mm;
+      mcol += moonTex.rgb * moon * 0.06;
+      mcol += vec3(0.35, 0.45, 0.6) * moon * 0.01;
+      gl_FragColor = vec4(mcol, 0.0);
+      return;
+    }
     float rings = 0.5 + 0.5 * sin(md * 4.4 - t * 2.1);
     float bright = max(smoothstep(0.08, 0.62, l), moon);
     float wave = 0.5 + 0.5 * sin(p.x * 1.4 + p.y * 2.2 + t * 1.1 + sin(p.y * 0.9) * 1.6);
@@ -121,11 +140,11 @@ const WATER_FRAG = /* glsl */ `
     col += refl * 0.18 * (1.0 - moon);
     col += moonTex.rgb * moon * glyph * 1.2;
     col += moonTex.rgb * moon * 0.18;
-    float ringBand = smoothstep(0.68, 0.96, abs(sin(rd * 5.6 - t * 4.2))) * exp(-rd * 0.35) * uRipple.z;
-    col += vec3(0.16, 0.30, 0.36) * ringBand * (0.35 + 0.65 * m);
-    float ringK = smoothstep(0.03, 0.24, abs(wake));
-    col += vec3(0.18, 0.32, 0.38) * ringK * glyph;
-    col += vec3(0.08, 0.18, 0.22) * clamp(abs(wake) * 2.2, 0.0, 0.7) * glyph;
+    float ringBand = smoothstep(0.72, 0.96, abs(sin(rd * 5.6 - t * 4.2 + sin(angle * 3.0) * 0.7))) * exp(-rd * 0.42) * uRipple.z;
+    col += vec3(0.05, 0.12, 0.15) * ringBand * (0.3 + 0.7 * m);
+    float ringK = smoothstep(0.03, 0.2, abs(wake));
+    col += vec3(0.06, 0.14, 0.17) * ringK * glyph;
+    col += vec3(0.04, 0.10, 0.12) * clamp(abs(wake) * 1.8, 0.0, 0.5) * glyph;
     col += vec3(0.35, 0.45, 0.6) * moon * 0.014;
     gl_FragColor = vec4(col, 0.0); // FLAG.NONE: the glyphs are already drawn
   }
@@ -187,7 +206,7 @@ function buildOutline(r) {
  * Build the pond. Returns { group, water, center, radius, outline, contains, groundHeightAt, update }.
  * The water floor is shallow/wadeable; the only solid colliders are the shore rocks.
  */
-export function createPond(U, colliders, { x = 9, z = 19.5, r = 5.2, hide = () => [] } = {}) {
+export function createPond(U, colliders, { x = 9, z = 19.5, r = 5.2, hide = () => [], events = null } = {}) {
   const group = new THREE.Group();
   group.name = 'pond';
   const local = buildOutline(r);
@@ -211,6 +230,7 @@ export function createPond(U, colliders, { x = 9, z = 19.5, r = 5.2, hide = () =
       uTime: { value: 0 },
       uResolution: { value: new THREE.Vector2(rw, rh) },
       uCell: { value: new THREE.Vector2(7, 12) },
+      uMoonCell: { value: new THREE.Vector2(4, 7) },
       uGlyphAtlas: { value: null },
       uMoonTex: { value: moonTex },
       uGlyphA: { value: new THREE.Vector4() },
@@ -254,7 +274,9 @@ export function createPond(U, colliders, { x = 9, z = 19.5, r = 5.2, hide = () =
       attribute vec3 aCol;
       varying vec3 vCol;
       void main() {
-        vCol = max(aCol * 4.0, vec3(0.3));
+        // flat, darker reflection silhouettes: the mirror side is unlit, so actual material colours
+        // would blow out into white blocks on the water glyphs.
+        vCol = clamp(vec3(0.035, 0.065, 0.08) + aCol * 1.1, vec3(0.03), vec3(0.3));
         gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
       }
     `,
@@ -354,6 +376,10 @@ export function createPond(U, colliders, { x = 9, z = 19.5, r = 5.2, hide = () =
 
   const ripple = water.material.uniforms.uRipple;
   let wake = 0;
+  let splash = 0;
+  events?.on?.('player:waterstep', () => {
+    splash = Math.max(splash, 0.5);
+  });
   const pond = {
     group,
     water,
@@ -371,9 +397,13 @@ export function createPond(U, colliders, { x = 9, z = 19.5, r = 5.2, hide = () =
       if (!p) return;
       const inside = pointInPoly(p.x, p.z, outline);
       const speed = Math.hypot(player.groundVel?.x ?? 0, player.groundVel?.z ?? 0);
-      let target = inside ? 0.38 + Math.min(1.3, speed * 0.3) : 0;
-      if (inside && !player.grounded) target += 0.5;
-      if (inside && player.state === 'land') target += 0.7;
+      let target = inside
+        ? (speed > 0.05 ? 0.08 + Math.min(0.55, speed * 0.16) : 0.02)
+        : 0;
+      if (inside && !player.grounded) target += 0.2;
+      if (inside && player.state === 'land') target += 0.32;
+      splash *= Math.exp(-dt * 8);
+      target += splash;
       wake += (target - wake) * Math.min(1, dt * 7);
       ripple.value.set(p.x, p.z, wake);
     },

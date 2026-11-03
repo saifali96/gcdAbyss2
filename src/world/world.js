@@ -35,6 +35,7 @@ export class World {
       this.pond = createPond(U, this.colliders, {
         x: 9, z: 19.5, r: 5.2,
         hide: () => [this.ground, this.grass?.mesh], // these would occlude the mirror camera
+        events: game.events,
       });
       game.scene.add(this.pond.group);
     } else {

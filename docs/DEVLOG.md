@@ -339,8 +339,11 @@ test slabs and pits there.
   override so the mirror side of stones/trees/hero stays readable, disables culling, and restores
   the main render's state afterwards.
 - Moon: NASA/JPL Galileo full-moon image (PIA00405, public domain), downscaled to 512 px and
-  embedded (`moonTexture.js`) so the single-file build stays self-contained. Sampled through the
-  ripples with crater detail.
+  embedded (`moonTexture.js`) so the single-file build stays self-contained. Rendered on its own
+  finer 4×7 px ASCII grid so the crater/maria texture reads at high/medium resolution.
+- Water footsteps emit `player:waterstep` and use a dedicated wet splash SFX; each step also kicks
+  a small splash impulse into the wake. The wake is now subtle and irregular rather than bright
+  concentric spirals.
 - Boss world now has the pond and no course; platform world keeps the course and has no pond.
 - README / ARCHITECTURE / CLAUDE docs updated.
 

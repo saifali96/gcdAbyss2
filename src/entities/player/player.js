@@ -2156,9 +2156,12 @@ export class Player {
     const leg = side < 0 ? this.rig.legs.R : this.rig.legs.L;
     leg.foot.getWorldPosition(this._v);
     const sprint = this.state === 'sprint';
-    this._emit('player:footstep', { x: this._v.x, z: this._v.z, sprint });
-    if (dust > 0) this.fx.dust(this._v.x, this._v.z, Math.round(3 + 5 * dust), 0.5 + 0.6 * dust);
-    else if (sprint) this.fx.dust(this._v.x, this._v.z, 2, 0.4);
+    const water = this.game.world?.pond?.contains?.(this._v.x, this._v.z) === true;
+    this._emit(water ? 'player:waterstep' : 'player:footstep', { x: this._v.x, z: this._v.z, sprint });
+    if (!water) {
+      if (dust > 0) this.fx.dust(this._v.x, this._v.z, Math.round(3 + 5 * dust), 0.5 + 0.6 * dust);
+      else if (sprint) this.fx.dust(this._v.x, this._v.z, 2, 0.4);
+    }
   }
 
   _updateFx(dt) {

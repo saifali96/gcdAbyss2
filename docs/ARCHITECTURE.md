@@ -1021,7 +1021,7 @@ Player → hud/audio/fx/flow:
   `player:jump {x, y, z, vy}` (takeoff), `player:land {x, y, z, impact}`,
   `player:roll {backstep}`, `player:heal {amount, flasks}`, `player:noFlask`, `player:died`,
   `player:footstep {x, z, sprint}` (a planted foot's touchdown while moving, and the thrust dash's
-  two bounding steps), `player:lockOn {on}`
+  two bounding steps), `player:waterstep {x, z, sprint}` (the same inside the pond), `player:lockOn {on}`
 Dragon (any attacker) → hud/audio/flow:
 - `combat:tell {source:'dragon', attack, tell, impactIn, x, z}` (windup start, per hit, so once per hit of a
   string; x/z = the striking part; impactIn is a first estimate in game seconds),

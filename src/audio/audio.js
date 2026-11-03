@@ -642,6 +642,7 @@ export class AudioEngine {
     on('player:noFlask', () => this.play('noFlask'));
     on('player:lockOn', (d) => this.play('lockOn', d));
     on('player:footstep', (d) => this.play('footstep', d));
+    on('player:waterstep', (d) => this.play('waterStep', d));
 
     // defence answers
     on('player:block', (d) => {

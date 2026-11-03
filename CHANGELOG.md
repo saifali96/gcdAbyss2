@@ -133,7 +133,9 @@ Three pieces of work since 0.4.0:
 - **Moonlit pond** in the boss arena: a real planar reflection resampled into screen-space ASCII
   water glyphs, with an organic lobed shoreline, uneven carved boulders, a wadeable floor, a
   player-driven wake/ripple system and a real NASA Galileo full-moon texture (public domain,
-  embedded for the single-file build).
+  embedded for the single-file build) rendered on a finer 4×7 px ASCII moon grid.
+- Water footsteps: a dedicated `player:waterstep` event and wet splash SFX, distinct from the dry
+  footstep; each step also kicks a small splash ripple.
 
 ### Changed
 - **Dodge is now C** (standing = backstep, moving = roll); Space is jump. Touch controls gain a

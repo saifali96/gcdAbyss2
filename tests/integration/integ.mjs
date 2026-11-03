@@ -80,6 +80,7 @@ const PAYLOAD = {
   'player:land': { x: 'n', y: 'n', z: 'n', impact: 'n' },
   'player:heal': { amount: 'n', flasks: 'n' },
   'player:footstep': { x: 'n', z: 'n', sprint: 'b' },
+  'player:waterstep': { x: 'n', z: 'n', sprint: 'b' },
   'player:lockOn': { on: 'b' },
   'dragon:roar': { strength: 'n' },
   'dragon:windup': { name: 's' },
