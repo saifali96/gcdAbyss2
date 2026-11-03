@@ -312,11 +312,11 @@ section), `player/fx.js` (the plunge).
 ### Water (v0.4.x)
 - **Dark mirror:** the pond is mostly near-black water; light comes from the mirrored bank, rocks,
   the hero and the moon. The reflection is rendered from a mirrored camera at half resolution and
-  sampled per screen-space ASCII cell, so it reads as characters rather than a smooth mirror.
+  sampled per screen-space ASCII cell, so it reads as characters rather than a smooth mirror. The
+  reflection pass uses an unlit vertex-colour override so stone/tree/hero silhouettes stay readable
+  from the mirror side.
 - **Ripples:** curved `( )` strokes, `~` / `-` / `=` dashes and sparse dots; the wave phase picks
-  the glyph, not a fixed stamp. The moon disc is a dense white `o 0 8 %` cluster with concentric
-  ripple rings and a faint silver halo.
-- **Shore:** carved boulders (stone ramp) sit outside the water line; grass is absent under the
-  water and the minimap marks the pond dark blue.
-- **Culling:** the mirror camera looks up through open single-sided geometry (grass, ground, cloth),
-  so the reflection pass disables culling and restores it before the main render.
+  the glyph, not a fixed stamp. The hero's wake (`uRipple`) adds concentric rings, and the moon disc
+  uses a real cratered NASA/JPL Galileo texture with bright rim/maria detail.
+- **Shore:** a lobed non-circular lake with 18 uneven carved boulders; grass is absent under the
+  water and the minimap follows the same outline.

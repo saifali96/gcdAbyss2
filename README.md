@@ -85,7 +85,8 @@ overlay and a parry/dodge timing trainer. See [src/dev/README.md](src/dev/README
   whose glyphs (`> ^ < v`, `- / | \`, `= H #`) follow the body's flow on screen.
 - **Fire:** glyph particles in HDR + pooled point lights that light every glyph around them.
 - **Water:** the boss-arena pond uses a planar mirror pass resampled into screen-space ASCII
-  ripple glyphs, with a bright moon disc and carved-stone shore; the shallows are wadeable.
+  ripple glyphs, an organic lobed shoreline, a wadeable floor and carved boulders; the moon is a
+  public-domain NASA/JPL Galileo full-moon texture with a player-driven wake/ripple.
 
 ## Tweaking
 - Wyrm HP, attack tells/timings/damage, posture, opening cooldowns: `src/entities/dragon/tuning.js`
@@ -112,6 +113,9 @@ deploys to Vercel. Agents start with [CLAUDE.md](CLAUDE.md); history lives in
 - Characters are procedurally rigged primitives, not hand-made models; animations are code-driven.
 - Needs WebGL2 (any modern desktop browser). Fonts load from Google Fonts when online; offline it
   falls back to the system monospace font.
+
+**Credits:** the pond's moon image is NASA/JPL/USGS Galileo imagery (PIA00405, public domain;
+https://photojournal.jpl.nasa.gov/catalog/PIA00405), downscaled and embedded in the single-file build.
 
 ## Project layout
 ```

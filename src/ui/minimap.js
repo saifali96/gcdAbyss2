@@ -120,10 +120,15 @@ export class Minimap {
     }
     // pond on the boss map
     const pond = g.world?.pond;
-    if (pond) {
+    if (pond?.outline?.length) {
       c.fillStyle = 'rgba(18, 46, 60, 0.9)';
       c.beginPath();
-      c.arc(C + pond.center.x * s, C + pond.center.z * s, Math.max(2, pond.radius * s), 0, TAU);
+      for (let i = 0; i < pond.outline.length; i++) {
+        const q = pond.outline[i];
+        if (i) c.lineTo(C + q.x * s, C + q.z * s);
+        else c.moveTo(C + q.x * s, C + q.z * s);
+      }
+      c.closePath();
       c.fill();
       c.strokeStyle = 'rgba(120, 170, 190, 0.28)';
       c.lineWidth = 0.8;

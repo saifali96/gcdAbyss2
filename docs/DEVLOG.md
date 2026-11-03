@@ -330,12 +330,17 @@ test slabs and pits there.
 **Done:**
 - `src/world/water.js`: pond east of the bonfire (x 9, z 19.5, r 5.2) using three's `Reflector` for
   a real planar reflection. The custom water shader resamples the mirror through screen-space ASCII
-  glyph cells (ripple curves, dashes and dots), adds an analytic bright moon disc with concentric
-  ripple rings, and writes `FLAG.NONE` so the ASCII pass does not double-process it.
-- Reflection pass runs at half resolution, disables culling only while the virtual camera looks up
-  through open single-sided grass/ground/cloth, and restores normal winding for the main render.
-- 12 carved-glyph boulders ring the shore; the pond collider keeps the hero on the bank; grass is
-  masked over the water; the minimap draws the pond.
+  glyph cells (ripple curves, dashes and dots), writes `FLAG.NONE` so the ASCII pass does not
+  double-process it, and uses the player's movement for a wake/ripple field.
+- Shoreline is an organic 56-point lobed polygon, not a circle; 18 uneven carved boulders sit
+  outside it.  The pond floor is a shallow `-0.22 m` wading surface; grass is masked over the water;
+  the minimap follows the polygon.
+- Reflection pass runs at half resolution. It hides the ground/grass, uses an unlit vertex-colour
+  override so the mirror side of stones/trees/hero stays readable, disables culling, and restores
+  the main render's state afterwards.
+- Moon: NASA/JPL Galileo full-moon image (PIA00405, public domain), downscaled to 512 px and
+  embedded (`moonTexture.js`) so the single-file build stays self-contained. Sampled through the
+  ripples with crater detail.
 - Boss world now has the pond and no course; platform world keeps the course and has no pond.
 - README / ARCHITECTURE / CLAUDE docs updated.
 
@@ -349,7 +354,7 @@ whole water material failed to compile on a fresh load; a stale tab showed a bla
 invisible water-edge collider, and the reflection contribution was raised so the bank/stone
 reflection reads through the glyphs.
 
-**Open / next:** tune the moon size/position and water contrast against the reference, and decide
+**Open / next:** tune the wake strength and reflection contrast against the reference, and decide
 whether to add a sky moon / stars to the boss camera (currently only the water moon is visible).
 
 ---

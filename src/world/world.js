@@ -32,7 +32,10 @@ export class World {
       this.forest = createForest(U, this.colliders);
       game.scene.add(this.forest.group);
       // moonlit pond east of the bonfire, with carved boulders around the bank
-      this.pond = createPond(U, this.colliders, { x: 9, z: 19.5, r: 5.2 });
+      this.pond = createPond(U, this.colliders, {
+        x: 9, z: 19.5, r: 5.2,
+        hide: () => [this.ground, this.grass?.mesh], // these would occlude the mirror camera
+      });
       game.scene.add(this.pond.group);
     } else {
       this.pond = null;
@@ -132,6 +135,7 @@ export class World {
     if (g.strength < 0.01) g.strength = 0;
     this.game.U.uGust.value.set(g.x, g.z, g.strength, g.radius);
     this.scorch.update(dt);
+    this.pond?.update(dt, this.game.player);
     if (this._hidden === null) this.atmosphere?.update(dt);
   }
 }

@@ -130,9 +130,10 @@ Three pieces of work since 0.4.0:
   summit. Height-aware box colliders, grass/ground holes and fall recovery (10 HP); the start pad,
   slabs and summit are checkpoints. The default world is the boss arena again, without the course.
 - Platform camera profile: 54° pitch, 28 m default distance (20–42 m zoom), for gap readability.
-- **Moonlit pond** in the boss arena: a real planar reflection (three's `Reflector`) resampled into
-  screen-space ASCII water glyphs, with a bright analytic moon reflection, concentric ripples,
-  carved boulders around the bank, a shallow wadeable floor and a minimap marker.
+- **Moonlit pond** in the boss arena: a real planar reflection resampled into screen-space ASCII
+  water glyphs, with an organic lobed shoreline, uneven carved boulders, a wadeable floor, a
+  player-driven wake/ripple system and a real NASA Galileo full-moon texture (public domain,
+  embedded for the single-file build).
 
 ### Changed
 - **Dodge is now C** (standing = backstep, moving = roll); Space is jump. Touch controls gain a
