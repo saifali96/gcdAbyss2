@@ -308,3 +308,15 @@ section), `player/fx.js` (the plunge).
   Its glyphs: `* ° | - ~ ^ ' · + x × A V . , : =`.
 - **The deflect chain:** each parry in rhythm clashes bigger and brighter, with a crossed pair of
   sparking streaks from the second one.
+
+### Water (v0.4.x)
+- **Dark mirror:** the pond is mostly near-black water; light comes from the mirrored bank, rocks,
+  the hero and the moon. The reflection is rendered from a mirrored camera at half resolution and
+  sampled per screen-space ASCII cell, so it reads as characters rather than a smooth mirror.
+- **Ripples:** curved `( )` strokes, `~` / `-` / `=` dashes and sparse dots; the wave phase picks
+  the glyph, not a fixed stamp. The moon disc is a dense white `o 0 8 %` cluster with concentric
+  ripple rings and a faint silver halo.
+- **Shore:** carved boulders (stone ramp) sit outside the water line; grass is absent under the
+  water and the minimap marks the pond dark blue.
+- **Culling:** the mirror camera looks up through open single-sided geometry (grass, ground, cloth),
+  so the reflection pass disables culling and restores it before the main render.

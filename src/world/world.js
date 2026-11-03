@@ -4,6 +4,7 @@ import { Colliders } from './colliders.js';
 import { createGround } from './ground.js';
 import { createForest } from './forest.js';
 import { createCourse } from './course.js';
+import { createPond } from './water.js';
 import { createGrass, meadowDensity, meadowHeight } from './grass.js';
 import { Scorch } from './scorch.js';
 import { Atmosphere } from './atmosphere.js';
@@ -30,6 +31,11 @@ export class World {
     if (!platform) {
       this.forest = createForest(U, this.colliders);
       game.scene.add(this.forest.group);
+      // moonlit pond east of the bonfire, with carved boulders around the bank
+      this.pond = createPond(U, this.colliders, { x: 9, z: 19.5, r: 5.2 });
+      game.scene.add(this.pond.group);
+    } else {
+      this.pond = null;
     }
     this.course = platform ? createCourse(U, this.colliders) : null;
     if (this.course) game.scene.add(this.course.group);
@@ -41,9 +47,11 @@ export class World {
     const baseDensity = platform
       ? meadowDensity(this.colliders, [], [], extent, [])
       : meadowDensity(this.colliders, this.forest.treeSpots, this.forest.bare, extent, this.forest.slabs);
-    const density = this.course
-      ? (x, z) => (this.course.grassMask(x, z) ? baseDensity(x, z) : 0)
-      : baseDensity;
+    const density = (x, z) => {
+      if (this.pond?.contains(x, z, 0.35)) return 0;
+      if (this.course && !this.course.grassMask(x, z)) return 0;
+      return baseDensity(x, z);
+    };
     const q = CONFIG.quality[CONFIG.quality.length - 1];
     this.grass = createGrass(U, { count: q.grass, extent, density, height: meadowHeight });
     game.scene.add(this.grass.mesh);
@@ -55,7 +63,8 @@ export class World {
 
     // Lab hooks (ARCHITECTURE.md → game context → `world`): the model viewer's "dark" mode renders actors alone.
     //   setVisible(false) hides ground, grass, the forest group (trees, stones, flagstones, nest
-    //   bones, bonfire) and the platform course, and stops the atmosphere (bonfire flames, fireflies, mist, leaves). Particles
+    //   bones, bonfire), the pond and the platform course, and stops the atmosphere (bonfire flames,
+    //   fireflies, mist, leaves). Particles
     //   already in flight in the shared pools are dropped (mist lives ~10 s; actors re-emit theirs).
     //   setVisible(true) restores the exact previous `visible` flags. Lights, scorch and colliders
     //   are untouched.
@@ -69,7 +78,7 @@ export class World {
   }
 
   _setVisible(on) {
-    const parts = [this.ground, this.grass?.mesh, this.forest?.group, this.course?.group].filter(Boolean);
+    const parts = [this.ground, this.grass?.mesh, this.forest?.group, this.course?.group, this.pond?.group].filter(Boolean);
     if (!on && this._hidden === null) {
       this._hidden = parts.map((o) => [o, o.visible]);
       for (const o of parts) o.visible = false;

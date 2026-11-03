@@ -118,6 +118,17 @@ export class Minimap {
       c.lineTo(SIZE, v);
       c.stroke();
     }
+    // pond on the boss map
+    const pond = g.world?.pond;
+    if (pond) {
+      c.fillStyle = 'rgba(18, 46, 60, 0.9)';
+      c.beginPath();
+      c.arc(C + pond.center.x * s, C + pond.center.z * s, Math.max(2, pond.radius * s), 0, TAU);
+      c.fill();
+      c.strokeStyle = 'rgba(120, 170, 190, 0.28)';
+      c.lineWidth = 0.8;
+      c.stroke();
+    }
     // traversal course: slab footprints + pits
     const course = g.world?.course;
     if (course) {

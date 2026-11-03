@@ -134,6 +134,11 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` planned
 - [x] Platform camera profile: 54°, 28 m default, 20–42 m zoom
 - [~] Longer course (nine slabs, four pits, summit) and full level layout
 
+## M1.8 — Water & reflections (v0.4.x)
+- [x] Moonlit pond with planar reflection resampled into ASCII water glyphs
+- [x] Analytic moon reflection, ripple rings, carved shore rocks, minimap marker
+- [ ] Sky moon/stars, shoreline reeds/foam and water-quality settings
+
 ## M2 — RPG foundations (v0.3)
 - [ ] Actor base class shared by player / enemies / NPCs; data-driven enemy definitions
 - [ ] Regular mobs (2–3 types) using the shared combat system and tell rules

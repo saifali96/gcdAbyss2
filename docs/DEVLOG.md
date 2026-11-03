@@ -323,6 +323,31 @@ within a few cm; visual size changes hang off the gameplay joints.
   compare) live in the session scratchpad; move them into the repo.
 - **Next:** the owner reviews PR #4's preview; on approval, merge and release.
 
+## 2026-11-03 — Session 4g: the moonlit pond
+**Goal:** implement the reference's water / reflection / moon look in the boss map, replacing the
+test slabs and pits there.
+
+**Done:**
+- `src/world/water.js`: pond east of the bonfire (x 9, z 19.5, r 5.2) using three's `Reflector` for
+  a real planar reflection. The custom water shader resamples the mirror through screen-space ASCII
+  glyph cells (ripple curves, dashes and dots), adds an analytic bright moon disc with concentric
+  ripple rings, and writes `FLAG.NONE` so the ASCII pass does not double-process it.
+- Reflection pass runs at half resolution, disables culling only while the virtual camera looks up
+  through open single-sided grass/ground/cloth, and restores normal winding for the main render.
+- 12 carved-glyph boulders ring the shore; the pond collider keeps the hero on the bank; grass is
+  masked over the water; the minimap draws the pond.
+- Boss world now has the pond and no course; platform world keeps the course and has no pond.
+- README / ARCHITECTURE / CLAUDE docs updated.
+
+**Verification:** `npm test` ALL PASSED; `npm run build` clean; browser at LOW quality shows the
+dark pond with reflected bank/grass, ripple glyphs, moon disc, rocks, and no console errors. The
+water renders only in the boss world; `?platform` is unchanged.
+
+**Open / next:** tune the moon size/position and water contrast against the reference, and decide
+whether to add a sky moon / stars to the boss camera (currently only the water moon is visible).
+
+---
+
 ## 2026-11-03 — Session 4f: platform camera + a longer course
 **Goal:** make the traversal world read like a platformer: closer/flatter camera and a real route
 instead of the four-slab test.

@@ -57,7 +57,7 @@ hazards (`dragon.hazards.update`, guarded).
 | `viewOverride` | `null` or `{ pos, target, focus? }` — camera override applied by main.js after the rig (see Frame order). Only the Lab model viewer writes it. |
 | `lights` | `add({x,y,z,color:[r,g,b],intensity,radius,life,fade,fadeIn,flicker})` → light (mutable `x,y,z`, `.set()`, `.kill()`) |
 | `fx.add` / `fx.alpha` | glyph particles, additive-HDR / alpha-blended. `spawn({x,y,z,vx,vy,vz,life,size,sizeEnd,glyph,color,colorEnd,alpha,alphaEnd,gravity,drag,spin,rot,flicker,stretch})`. `glyph`: char, string of chars (random pick) or atlas index. |
-| `world` | `resolve(pos, radius, bound)` height-aware circle/box collision (a body above a box top clears it; `pos.y` is the foot height); `groundHeightAt(x, z, fromY)` ground / platform top, `null` over a hole; `checkpointAt(x, z, y)` course checkpoint or null; `colliders.addBox(x,z,hx,hz,top,base,tag)`; `setPusher(slot, x, y, z, r)` grass trample (slot 0 = player, 1–9 = dragon; y > 1.5 = airborne, ignored); `clearPushers(from, to)`; `gust(x, z, strength 0..2, radius)`; `scorch.burnCircle(x, z, r, burn 0..1, heat 0..1)`, `scorch.reset()`; `colliders.blocked(ax,az,bx,bz)`; `setGrassQuality(count)` (instanced grass blades drawn; main.js applies the quality preset); `course { platforms, holes, checkpoints }`, `bonfire {x,z}`; `nest {x,z}`; `atmosphere.setBonfireLit(bool)`; Lab only: `debug.setVisible(bool)` hides / restores the environment (ground, grass, forest group = trees, stones, flagstones, nest bones, bonfire; course; atmosphere paused and in-flight particles in `fx.*` dropped; the exact previous `visible` flags come back; lights, scorch and colliders untouched), `debug.visible` |
+| `world` | `resolve(pos, radius, bound)` height-aware circle/box collision (a body above a box top clears it; `pos.y` is the foot height); `groundHeightAt(x, z, fromY)` ground / platform top, `null` over a hole; `checkpointAt(x, z, y)` course checkpoint or null; `colliders.addBox(x,z,hx,hz,top,base,tag)`; `setPusher(slot, x, y, z, r)` grass trample (slot 0 = player, 1–9 = dragon; y > 1.5 = airborne, ignored); `clearPushers(from, to)`; `gust(x, z, strength 0..2, radius)`; `scorch.burnCircle(x, z, r, burn 0..1, heat 0..1)`, `scorch.reset()`; `colliders.blocked(ax,az,bx,bz)`; `setGrassQuality(count)` (instanced grass blades drawn; main.js applies the quality preset); `course { platforms, holes, checkpoints }`, `pond { group, center, radius, contains(x,z,margin) }` in the boss world, `bonfire {x,z}`; `nest {x,z}`; `atmosphere.setBonfireLit(bool)`; Lab only: `debug.setVisible(bool)` hides / restores the environment (ground, grass, forest group = trees, stones, flagstones, nest bones, bonfire; course; atmosphere paused and in-flight particles in `fx.*` dropped; the exact previous `visible` flags come back; lights, scorch and colliders untouched), `debug.visible` |
 | `player`, `dragon`, `hud`, `audio`, `flow`, `lab` | the modules below. `dragon` is `null` in platform mode. |
 | `mode` | `'boss'` (default) or `'platform'` (`?platform` / `?world=platform`): the standalone traversal world |
 | `state` | owned by flow: `'title' | 'explore' | 'bossIntro' | 'boss' | 'dead' | 'victory' | 'paused'` |
@@ -251,6 +251,19 @@ Render helpers for creature modules:
 - `game.pipeline.finalMat.uniforms` — `uHurt` (red edge 0..1), `uFade` (black 0..1), `uDesat` (0..1), `uWarm` (boss grade 0..1), `uExposure`, `uBloom`. **Owned by the HUD/flow module.**
 
 ## Module contracts
+
+### Water — `src/world/water.js` exports `createPond`
+```
+createPond(U, colliders, { x, z, r }) -> {
+  group, water, center {x,z}, radius,
+  contains(x, z, margin=0)   // grass mask / shore tests
+}
+```
+Boss-world only. `water` is a three.js `Reflector` with a custom shader: the mirrored scene is
+rendered at half resolution, then resampled into screen-space ASCII water glyphs. A moon disc and
+ripple rings are analytic; 12 carved boulders ring the shore; a circle collider keeps the player on
+the bank. The reflection pass disables face culling because the virtual camera looks up through
+open single-sided geometry; the main render keeps its normal winding.
 
 ### Player — `src/entities/player/player.js` exports `class Player`
 ```

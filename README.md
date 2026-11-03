@@ -84,6 +84,8 @@ overlay and a parry/dodge timing trainer. See [src/dev/README.md](src/dev/README
   from a procedural meadow, trampled, gusted and burnt), stone (outlined), foliage, and creatures,
   whose glyphs (`> ^ < v`, `- / | \`, `= H #`) follow the body's flow on screen.
 - **Fire:** glyph particles in HDR + pooled point lights that light every glyph around them.
+- **Water:** the boss-arena pond uses a planar mirror pass resampled into screen-space ASCII
+  ripple glyphs, with a bright moon disc and carved-stone shore.
 
 ## Tweaking
 - Wyrm HP, attack tells/timings/damage, posture, opening cooldowns: `src/entities/dragon/tuning.js`
@@ -93,6 +95,8 @@ overlay and a parry/dodge timing trainer. See [src/dev/README.md](src/dev/README
 - Camera pitch/distance, arena size, quality presets: `src/core/config.js` (`camera.platform` for
   the traversal world)
 - Platform course layout / holes: `COURSE` in `src/world/course.js`
+- Pond position / radius / rocks: `createPond(...)` call in `src/world/world.js`
+- Water glyphs / moon reflection / ripple shader: `src/world/water.js`
 - Glyph ramps for the ASCII grid: `src/render/glyphs.js`; grid pass: `src/render/pipeline.js`
 
 Dev console aids (dev server): `__game` (everything), `__tick(dt, frames)` (step the sim),
@@ -113,7 +117,7 @@ deploys to Vercel. Agents start with [CLAUDE.md](CLAUDE.md); history lives in
 ```
 src/core      config, input, camera rig, math, rng, events
 src/render    glyph atlases, shared shader library, materials, particles, lights, frame pipeline
-src/world     ground, grass meadow, forest/stones/bones/bonfire, platform course, scorch, atmosphere, colliders
+src/world     ground, grass meadow, forest/stones/bones/bonfire, pond/water, platform course, scorch, atmosphere, colliders
 src/combat    shared combat rules (tells, block / parry / dodge windows, posture)
 src/entities  player/  dragon/
 src/ui        HUD, tells, call-outs   src/game   game flow (title, boss intro, death, victory)
