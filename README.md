@@ -85,7 +85,7 @@ overlay and a parry/dodge timing trainer. See [src/dev/README.md](src/dev/README
   whose glyphs (`> ^ < v`, `- / | \`, `= H #`) follow the body's flow on screen.
 - **Fire:** glyph particles in HDR + pooled point lights that light every glyph around them.
 - **Water:** the boss-arena pond uses a planar mirror pass resampled into screen-space ASCII
-  ripple glyphs, with a bright moon disc and carved-stone shore.
+  ripple glyphs, with a bright moon disc and carved-stone shore; the shallows are wadeable.
 
 ## Tweaking
 - Wyrm HP, attack tells/timings/damage, posture, opening cooldowns: `src/entities/dragon/tuning.js`

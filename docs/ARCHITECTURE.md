@@ -261,9 +261,10 @@ createPond(U, colliders, { x, z, r }) -> {
 ```
 Boss-world only. `water` is a three.js `Reflector` with a custom shader: the mirrored scene is
 rendered at half resolution, then resampled into screen-space ASCII water glyphs. A moon disc and
-ripple rings are analytic; 12 carved boulders ring the shore; a circle collider keeps the player on
-the bank. The reflection pass disables face culling because the virtual camera looks up through
-open single-sided geometry; the main render keeps its normal winding.
+ripple rings are analytic; 12 carved boulders ring the shore with their own colliders. The pond
+floor is a shallow `-0.22 m` wading surface (`groundHeightAt`), so the hero can walk into the water.
+The reflection pass disables face culling because the virtual camera looks up through open
+single-sided geometry; the main render keeps its normal winding.
 
 ### Player — `src/entities/player/player.js` exports `class Player`
 ```

@@ -98,6 +98,8 @@ export class World {
 
   /** Ground / platform top under a point, or null over a hole (the player falls). */
   groundHeightAt(x, z, fromY = Infinity) {
+    const pond = this.pond?.groundHeightAt?.(x, z);
+    if (Number.isFinite(pond) && pond < 0) return pond;
     return this.course ? this.course.groundHeightAt(x, z, fromY) : 0;
   }
 

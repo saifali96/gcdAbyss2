@@ -10,9 +10,10 @@ import { markCaster } from '../render/pipeline.js';
 // Moonlit pond (boss arena): a real planar reflection rendered by three's Reflector, but the
 // reflection is resampled into screen-space ASCII water glyphs. The moon is an analytic bright
 // disc on the pond surface (the camera never sees the sky), with concentric ripple rings. The
-// shore is a ring of carved boulders; a circle collider keeps the hero out of the water.
+// shore is a ring of carved boulders; the pond floor is shallow, so the hero can wade through it.
 
 const WATER_GAP = 0.03;
+const WATER_FLOOR = -0.22; // walkable shallow bottom; the player wades through the pond
 const REFLECT_SCALE = 0.5; // half-resolution mirror pass: enough for the glyph grid
 
 const WATER_VERT = /* glsl */ `
@@ -76,7 +77,7 @@ const WATER_FRAG = /* glsl */ `
     float md = length(p - uMoonSpot.xy);
     float moon = 1.0 - smoothstep(uMoonSpot.z * 0.5, uMoonSpot.z, md);
     float rings = 0.5 + 0.5 * sin(md * 4.4 - t * 2.1);
-    float bright = max(smoothstep(0.22, 0.92, l), moon);
+    float bright = max(smoothstep(0.06, 0.62, l), moon);
     float wave = 0.5 + 0.5 * sin(p.x * 1.4 + p.y * 2.2 + t * 1.1 + sin(p.y * 0.9) * 1.6);
 
     // pick a glyph: quiet vertical strokes in the dark water, denser white glyphs in the moon
@@ -84,7 +85,7 @@ const WATER_FRAG = /* glsl */ `
     float h = hash12(cell + floor(t * 0.18));
     float wave2 = sin(p.x * 2.0 + p.y * 1.6 + t * 1.2);
     float idx;
-    if (abs(wave2) > 0.55) idx = wave2 > 0 ? uGlyphB.y : uGlyphB.z;
+    if (abs(wave2) > 0.55) idx = wave2 > 0.0 ? uGlyphB.y : uGlyphB.z;
     else if (wave > 0.55) idx = h < 0.5 ? uGlyphA.y : uGlyphA.z;
     else if (h < 0.3) idx = uGlyphA.x;
     else if (h < 0.55) idx = uGlyphA.w;
@@ -104,7 +105,7 @@ const WATER_FRAG = /* glsl */ `
     ink = mix(ink, vec3(0.9, 1.02, 1.2) * moonMottle, moon);
     vec3 col = vec3(0.0015, 0.0045, 0.009);
     col += ink * m * (0.55 + 0.45 * rings);
-    col += refl * 0.018 * (1.0 - moon);
+    col += refl * 0.075 * (1.0 - moon);
     // faint silver glow around the moon reflection
     col += vec3(0.35, 0.45, 0.6) * moon * 0.018;
     gl_FragColor = vec4(col, 0.0); // FLAG.NONE: the glyphs are already drawn
@@ -159,7 +160,7 @@ export function createPond(U, colliders, { x = 9, z = 19.5, r = 5.2 } = {}) {
       uGlyphA: { value: new THREE.Vector4() },
       uGlyphB: { value: new THREE.Vector4() },
       uGlyphC: { value: new THREE.Vector4() },
-      uMoonSpot: { value: new THREE.Vector3(x + 2.0, z - 1.2, 1.7) },
+      uMoonSpot: { value: new THREE.Vector3(x + 3.2, z - 1.3, 1.7) },
     }, vertexShader: WATER_VERT, fragmentShader: WATER_FRAG },
     clipBias: 0.003,
     textureWidth: rw,
@@ -203,12 +204,15 @@ export function createPond(U, colliders, { x = 9, z = 19.5, r = 5.2 } = {}) {
     const a = (i / count) * Math.PI * 2 + range(rng, -0.12, 0.12);
     const d = r + range(rng, 0.35, 0.9);
     const s = range(rng, 0.45, 0.85);
+    const rx = x + Math.cos(a) * d;
+    const rz = z + Math.sin(a) * d;
     const geo = new THREE.DodecahedronGeometry(s, 0);
     geo.scale(1, range(rng, 0.65, 1.05), range(rng, 0.8, 1.15));
     geo.rotateY(rng() * Math.PI * 2);
-    geo.translate(x + Math.cos(a) * d, s * 0.45, z + Math.sin(a) * d);
+    geo.translate(rx, s * 0.45, rz);
     carveRock(geo);
     rockGeos.push(geo);
+    colliders.add(rx, rz, s * 0.55, 'rock');
   }
   const rockMat = createCarvedGlyphMaterial(U, {
     gain: 2.9,
@@ -222,14 +226,15 @@ export function createPond(U, colliders, { x = 9, z = 19.5, r = 5.2 } = {}) {
   markCaster(rocks);
   group.add(rocks);
 
-  // Keep the hero on the bank. The margin leaves the visible water clear under the reflection.
-  colliders.add(x, z, Math.max(0.5, r - 0.15), 'pond');
-
   return {
     group,
     water,
     center: { x, z },
     radius: r,
     contains: (px, pz, margin = 0) => inPond(px, pz, { x, z, r }, margin),
+    /** Shallow wading floor; null outside the water. */
+    groundHeightAt(px, pz) {
+      return inPond(px, pz, { x, z, r }) ? WATER_FLOOR : null;
+    },
   };
 }

@@ -343,6 +343,12 @@ test slabs and pits there.
 dark pond with reflected bank/grass, ripple glyphs, moon disc, rocks, and no console errors. The
 water renders only in the boss world; `?platform` is unchanged.
 
+**Fix (same session):** the first water shader had a GLSL `wave2 > 0` int/float comparison, so the
+whole water material failed to compile on a fresh load; a stale tab showed a black pond. Fixed to
+`> 0.0`. The pond is now a **shallow wadeable floor** (`-0.22 m`) with rock colliders instead of an
+invisible water-edge collider, and the reflection contribution was raised so the bank/stone
+reflection reads through the glyphs.
+
 **Open / next:** tune the moon size/position and water contrast against the reference, and decide
 whether to add a sky moon / stars to the boss camera (currently only the water moon is visible).
 

@@ -132,7 +132,7 @@ Three pieces of work since 0.4.0:
 - Platform camera profile: 54° pitch, 28 m default distance (20–42 m zoom), for gap readability.
 - **Moonlit pond** in the boss arena: a real planar reflection (three's `Reflector`) resampled into
   screen-space ASCII water glyphs, with a bright analytic moon reflection, concentric ripples,
-  carved boulders around the bank, a pond collider and a minimap marker.
+  carved boulders around the bank, a shallow wadeable floor and a minimap marker.
 
 ### Changed
 - **Dodge is now C** (standing = backstep, moving = roll); Space is jump. Touch controls gain a
