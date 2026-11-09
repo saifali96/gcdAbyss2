@@ -60,6 +60,11 @@ export const CONFIG = {
     exposure: 1.55,
     bloomStrength: 0.85,
     bloomThreshold: 0.55,
+    // Frame cap (F4 cycles these; ?fps=NN overrides, 0 = uncapped / display refresh).
+    // The game is a fixed-camera action game: 60 is smooth, 30 saves battery on a laptop.
+    defaultFpsCap: 60,
+    defaultFpsCapTouch: 30,
+    fpsCaps: [60, 30, 120, 0],
   },
 
   // Quality presets (cycle with F2). grass = blade instances drawn.

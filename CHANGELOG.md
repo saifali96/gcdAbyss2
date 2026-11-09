@@ -142,6 +142,10 @@ Five pieces of work since 0.4.0:
   embedded for the single-file build) rendered on a finer 4×7 px ASCII moon grid.
 - Water footsteps: a dedicated `player:waterstep` event and wet splash SFX, distinct from the dry
   footstep; each step also kicks a small splash ripple.
+- **Frame cap:** 60 fps by default (was uncapped / display refresh rate). F4 cycles 60 → 30 → 120 →
+  off; `?fps=NN` (or `?fps=off`) sets it directly. Phones start at 30.
+- **Dev quality default:** localhost starts on LOW so a laptop session stays cool; the built release
+  starts on HIGH. `?quality=low|medium|high` overrides either way (use `high` for visual checks).
 
 ### Changed
 - **Dodge is now C** (standing = backstep, moving = roll); Space is jump. Touch controls gain a

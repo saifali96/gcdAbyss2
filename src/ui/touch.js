@@ -98,6 +98,7 @@ export class TouchControls {
     this._w = -1;
     this._h = -1;
     this._qualitySet = false;
+    this._fpsSet = false;
     this._v = game.THREE ? new game.THREE.Vector3() : { x: 0, y: 0, z: 0, copy() { return this; }, set() { return this; } };
     this._keys = { charge: -1, flask: -1, lock: null };
     this._errors = 0;
@@ -146,6 +147,14 @@ export class TouchControls {
       s.quality = CONFIG.defaultQuality;
       this._qualitySet = false;
       this._try(() => this.game.applyQuality?.(), 'applyQuality');
+    }
+    // ... and on the lower frame cap (a phone at 60 fps is a hand warmer)
+    if (on && s && !this._fpsSet && s.fpsCap === CONFIG.render.defaultFpsCap) {
+      s.fpsCap = CONFIG.render.defaultFpsCapTouch;
+      this._fpsSet = true;
+    } else if (!on && this._fpsSet && s?.fpsCap === CONFIG.render.defaultFpsCapTouch) {
+      s.fpsCap = CONFIG.render.defaultFpsCap;
+      this._fpsSet = false;
     }
     if (!on) {
       this._releaseAll();

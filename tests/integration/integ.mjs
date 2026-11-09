@@ -186,7 +186,7 @@ function build(opts = {}) {
     events: new Events(), input: opts.realInput ? new Input(canvasEl) : input, cameraRig: new CameraRig(camera), lights: new LightPool(U),
     fx: { alpha: mkParticles({ max: 3000, additive: false }), add: mkParticles({ max: 7000, additive: true }) },
     time: 0, realTime: 0, timeScale: 1, debugTimeScale: 1, hitstopTimer: 0, hitstopScale: 1,
-    mouseGround: new THREE.Vector3(), state: 'title', settings: { quality: CONFIG.defaultQuality, showFps: false },
+    mouseGround: new THREE.Vector3(), state: 'title', settings: { quality: CONFIG.defaultQuality, fpsCap: CONFIG.render.defaultFpsCap, showFps: false },
     hitstop(seconds, scale = 0.04) { this.hitstopTimer = Math.max(this.hitstopTimer, seconds); this.hitstopScale = Math.min(this.hitstopScale, scale); },
     shake(a) { if (!Number.isFinite(a)) throw new Error('NaN shake'); this.cameraRig.addTrauma(a); },
   };
@@ -2091,6 +2091,7 @@ async function scenarioTouch() {
   assert(t.active && !!cls('tc-root') && cls('ab-root')?.classList.contains('ab-touch'), 'first touch → touch UI on (HUD in touch layout)');
   assert(game.state === 'explore', `title tap → explore (got ${game.state})`);
   assert(game.settings.quality === CONFIG.defaultQualityTouch, `touch → quality ${CONFIG.quality[game.settings.quality]?.name}`);
+  assert(game.settings.fpsCap === CONFIG.render.defaultFpsCapTouch, `touch → fps cap ${game.settings.fpsCap}`);
   assert(rig.mobile && rig.targetDistance === CONFIG.camera.mobileDistance && rig.maxExtraZoom === CONFIG.camera.mobileMaxExtraZoom, `phone camera: ${rig.targetDistance} m, extra zoom ≤ ${rig.maxExtraZoom} m`);
   fireWin('mousedown', { button: 0, target: G.canvas });
   assert(!input.mousePressed(0), 'the compatibility mousedown after a touch is ignored');
@@ -2252,7 +2253,7 @@ async function scenarioTouch() {
   // the Lab switch turns it all off again: desktop camera, quality and HUD back
   t.setActive(false);
   frames(0.05);
-  assert(!t.active && !rig.mobile && rig.targetDistance === CONFIG.camera.distance && game.settings.quality === CONFIG.defaultQuality && !cls('ab-root')?.classList.contains('ab-touch'), 'setActive(false) → desktop camera, quality and HUD back');
+  assert(!t.active && !rig.mobile && rig.targetDistance === CONFIG.camera.distance && game.settings.quality === CONFIG.defaultQuality && game.settings.fpsCap === CONFIG.render.defaultFpsCap && !cls('ab-root')?.classList.contains('ab-touch'), 'setActive(false) → desktop camera, quality, fps cap and HUD back');
   globalThis.innerWidth = W0;
   globalThis.innerHeight = H0;
   return G;

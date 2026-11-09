@@ -36,6 +36,9 @@ override is skipped for that frame (never throws, never feeds NaN).
 `dt = realDt × game.timeScale × game.debugTimeScale × hit-stop`. `realDt` is unscaled. Input edges
 (`pressed`) are valid for exactly one frame. Construction order: world, audio, player, dragon, hud,
 touch, flow, lab — constructors must not dereference modules built later.
+The loop also caps itself through `settings.fpsCap` (F4 cycles 60 → 30 → 120 → off; `?fps=NN` or
+`?fps=off` overrides): display refreshes are skipped until the cap interval elapses, so a 120 Hz
+panel with a 60 cap ticks 60 times a second, and a 30 cap 30. `realDt` is the tick interval.
 **Keep-in-view:** during their update, flow (a flying or rearing wyrm) and the player (the plunge)
 may call `cameraRig.keep(...)` for world spheres that must stay on screen; the rig consumes the
 requests in its update the same frame (requests last one frame). `dragon.update` also runs the fire
@@ -62,7 +65,7 @@ hazards (`dragon.hazards.update`, guarded).
 | `mode` | `'boss'` (default) or `'platform'` (`?platform` / `?world=platform`): the standalone traversal world |
 | `state` | owned by flow: `'title' | 'explore' | 'bossIntro' | 'boss' | 'dead' | 'victory' | 'paused'` |
 | `time`, `realTime`, `dt`, `realDt`, `timeScale`, `fps` | clocks |
-| `settings` | `{ quality: 0..2, showFps: bool }`; `applyQuality()` re-applies. Touch devices start on `CONFIG.defaultQualityTouch` (LOW) unless the player picked one. |
+| `settings` | `{ quality: 0..2, fpsCap: number, showFps: bool }`; `applyQuality()` re-applies. `fpsCap` is in frames/s (0 = uncapped); F4 cycles it, `?fps=NN` overrides. Local dev (`localhost`) starts on LOW, the release build on HIGH; `?quality=low|medium|high` overrides either. Touch devices start on `CONFIG.defaultQualityTouch` (LOW) and `defaultFpsCapTouch` unless the player picked one. |
 
 Shared combat rules: `src/combat/rules.js` — `TELL`, `RESULT`, `TELL_STYLE`, `DEFENSE`, `POSTURE`,
 `tellDefaults(tell)`, `facingDelta(...)`. Never hard-code these windows in actor code. `DEFENSE.plunge`
@@ -860,7 +863,7 @@ debug: { toState(name) }               // Lab: 'explore'|'boss'|'dead'|'victory'
 ```
 Owns `game.state`, title → explore → bossIntro → boss → dead/victory, pause (Esc), bonfire rest (E),
 retry after death (respawn at bonfire, `dragon.reset()`, `world.scorch.reset()`), F2 quality,
-M mute, H help, F3 fps. Boss framing (`boss` state, `TUNE.bossCam`): the override focuses on the
+F4 frame cap, M mute, H help, F3 fps. Boss framing (`boss` state, `TUNE.bossCam`): the override focuses on the
 box of the hero + `dragon.hurtSpheres` (tall parts leaned up-screen) and adds at most 5 m of zoom
 (`maxZoom`; kept small so the hero stays readable, which is the owner's priority). The hero is
 always kept inside the view, and the far end of the wyrm crops first. It fades out when the hero is > 16–36 m from the body or has wheel-zoomed in

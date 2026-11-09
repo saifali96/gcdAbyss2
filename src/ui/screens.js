@@ -158,6 +158,9 @@ export class PauseMenu {
     this.btnQuality = button(panel, '', () => game.flow?.cycleQuality?.());
     fillKeyText(el('span', '', null, this.btnQuality), 'QUALITY [F2]');
     this.qualityVal = el('span', 'v', '', this.btnQuality);
+    this.btnFps = button(panel, '', () => game.flow?.cycleFps?.());
+    fillKeyText(el('span', '', null, this.btnFps), 'FPS CAP [F4]');
+    this.fpsVal = el('span', 'v', '', this.btnFps);
     this.btnMute = button(panel, '', () => game.flow?.toggleMute?.());
     fillKeyText(el('span', '', null, this.btnMute), 'SOUND [M]');
     this.muteVal = el('span', 'v', '', this.btnMute);
@@ -174,6 +177,7 @@ export class PauseMenu {
     tellLegend(panel);
     this.on = false;
     this._q = null;
+    this._fps = null;
     this._m = null;
   }
 
@@ -183,13 +187,18 @@ export class PauseMenu {
     this.refresh();
   }
 
-  /** Cheap: only touches the DOM when quality / mute changed. */
+  /** Cheap: only touches the DOM when quality / fps cap / mute changed. */
   refresh() {
     if (!this.on) return;
     const q = this.game.settings?.quality;
     if (q !== this._q) {
       this._q = q;
       this.qualityVal.textContent = CONFIG.quality[q]?.name ?? '—';
+    }
+    const fps = this.game.settings?.fpsCap;
+    if (fps !== this._fps) {
+      this._fps = fps;
+      this.fpsVal.textContent = fps ? String(fps) : 'OFF';
     }
     const m = !!this.game.audio?.muted;
     if (m !== this._m) {

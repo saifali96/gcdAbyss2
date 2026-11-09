@@ -7,9 +7,9 @@ import { RunStats } from './stats.js';
 
 // Game flow: owns game.state and every transition
 //   title → explore → bossIntro → boss → dead | victory   (+ paused from explore/bossIntro/boss)
-// plus bonfire rest (E), retry after death, victory restart (R), pause (Esc), F2 quality, M mute,
-// F3 fps, H help, the camera override for establishing / intro shots, the screen grade, run stats,
-// and `debug.toState(name)` for the Lab (jump to explore / boss / dead / victory from any state).
+// plus bonfire rest (E), retry after death, victory restart (R), pause (Esc), F2 quality, F3 fps,
+// F4 frame cap, M mute, H help, the camera override for establishing / intro shots, the screen grade,
+// run stats, and `debug.toState(name)` for the Lab (jump to explore / boss / dead / victory from any state).
 // Gameplay events are queued and handled at the start of the next frame (robust to ordering and to
 // events arriving while paused); every transition emits 'state' {from, to}.
 
@@ -148,7 +148,7 @@ export class GameFlow {
     // Unlock audio inside the first real DOM gesture (autoplay policies), F3 must not open find.
     addEventListener('pointerdown', () => this._unlockAudio());
     addEventListener('keydown', (e) => {
-      if (e.code === 'F2' || e.code === 'F3') e.preventDefault();
+      if (e.code === 'F2' || e.code === 'F3' || e.code === 'F4') e.preventDefault();
       this._unlockAudio();
     });
     document.addEventListener('visibilitychange', () => {
@@ -218,6 +218,18 @@ export class GameFlow {
     g.settings.quality = q;
     this._try(() => g.applyQuality?.(), 'applyQuality');
     this._log(`Quality: ${CONFIG.quality[q].name}`, 'system');
+  }
+
+  /** F4: cycle the frame cap (60 → 30 → 120 → off). The loop reads settings.fpsCap every frame. */
+  cycleFps() {
+    const g = this.game;
+    const caps = CONFIG.render?.fpsCaps;
+    if (!g.settings || !caps?.length) return;
+    const cur = Number(g.settings.fpsCap) || 0;
+    const i = caps.indexOf(cur);
+    const next = caps[(i + 1) % caps.length];
+    g.settings.fpsCap = next;
+    this._log(`FPS cap: ${next || 'off'}`, 'system');
   }
 
   toggleMute() {
@@ -290,6 +302,7 @@ export class GameFlow {
     if (inp.pressed('F2')) this.cycleQuality();
     if (inp.pressed('KeyM')) this.toggleMute();
     if (inp.pressed('F3') && g.settings) g.settings.showFps = !g.settings.showFps;
+    if (inp.pressed('F4')) this.cycleFps();
     if (inp.pressed('KeyH')) g.hud?.toggleHelp?.();
   }
 

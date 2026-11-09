@@ -93,6 +93,7 @@ export const CONTROLS = [
   ['F1', 'lab (debug)'],
   ['F2', 'quality'],
   ['F3', 'fps'],
+  ['F4', 'fps cap'],
   ['Wheel', 'zoom'],
 ];
 
@@ -109,6 +110,7 @@ export const PLATFORM_CONTROLS = [
   ['F1', 'lab (debug)'],
   ['F2', 'quality'],
   ['F3', 'fps'],
+  ['F4', 'fps cap'],
   ['Wheel', 'zoom'],
 ];
 

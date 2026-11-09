@@ -5,6 +5,24 @@ verification, open issues / next steps. Keep entries short; link commits/PRs whe
 
 ---
 
+## 2026-11-09 — Session 8: frame cap + dev quality defaults
+**Owner:** the game "drinks battery juice like a thirsty cow" — cap the FPS, and keep dev sessions on
+LOW instead of HIGH.
+
+**Done:**
+- `main.js` caps the loop through `settings.fpsCap`: 60 by default, **F4** cycles 60 → 30 → 120 → off,
+  and `?fps=NN` / `?fps=off` sets it directly. The cap schedules against the last tick, and `realDt` is
+  the actual tick interval (a 120 Hz panel with a 60 cap ticks every other frame).
+- Localhost dev sessions boot on **LOW**; the built release / `file:` build keeps HIGH.
+  `?quality=low|medium|high` overrides either. Touch devices also start at 30 fps.
+- Pause menu **FPS CAP [F4]** row, help grids, README / ARCHITECTURE / CHANGELOG.
+
+**Verification:** browser at LOW: default 60 cap → 61 fps, `?fps=30` → 30, `?fps=120` → 120,
+`?fps=off` → 120, `?quality=high` → HIGH, F4 60 → 30, 0 console errors. `npm test` ALL PASSED;
+`npm run build` 1564 KB.
+
+---
+
 ## 2026-11-09 — Session 7: the lean reference match (the hero from every side)
 **Owner:** improve the hero to closely match two new ASCII references (a single-figure image for
 appearance, detail and the sword; a six-view turnaround for construction), "especially from the back

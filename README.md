@@ -33,7 +33,11 @@ npm run build      # rebuilds dist/index.html
 | **F** | drink flask (heal) |
 | **Tab / middle click** | lock on |
 | **E** | rest at bonfire |
-| **Esc** | pause · **H** help · **M** mute · **F1** Lab · **F2** quality · **F3** FPS · **wheel** zoom |
+| **Esc** | pause · **H** help · **M** mute · **F1** Lab · **F2** quality · **F3** FPS · **F4** FPS cap · **wheel** zoom |
+
+Performance: the frame cap is **60 fps** by default. **F4** cycles 60 → 30 → 120 → off, and
+`?fps=30` / `?fps=off` sets it directly. Local dev sessions (`localhost`) start on **LOW** quality;
+the built release starts on **HIGH**. Use `?quality=high` to check the full look while developing.
 
 ### On a phone (touch, landscape)
 Touch controls appear on touch devices (first touch, or `?touch` in the URL; `?touch=0` keeps them off).

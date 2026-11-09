@@ -23,6 +23,37 @@ import { Lab } from './dev/lab.js';
 async function boot() {
   await loadFonts();
 
+  // Dev / release defaults. A localhost session is dev: start on LOW and leave the full HIGH look
+  // for the built release or an explicit `?quality=high` (visual checks). `?fps=NN` overrides the
+  // frame cap (0 / off = uncapped).
+  const params = (() => {
+    try {
+      return new URLSearchParams(globalThis.location?.search ?? '');
+    } catch {
+      return new URLSearchParams();
+    }
+  })();
+  const devHost = (() => {
+    try {
+      return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(globalThis.location?.hostname ?? '');
+    } catch {
+      return false;
+    }
+  })();
+  const qualityParam = (() => {
+    const v = (params.get('quality') ?? '').toLowerCase();
+    return v === '0' || v === 'low' ? 0
+      : v === '1' || v === 'med' || v === 'medium' ? 1
+        : v === '2' || v === 'high' ? 2 : null;
+  })();
+  const fpsParam = (() => {
+    const v = (params.get('fps') ?? '').toLowerCase();
+    if (!v) return null;
+    if (v === 'off' || v === 'unlimited') return 0;
+    const n = Math.round(Number(v));
+    return Number.isFinite(n) && n >= 0 && n <= 240 ? n : null;
+  })();
+
   // ?platform (or ?world=platform) is the standalone traversal world; the default is the boss arena.
   const platform = (() => {
     try {
@@ -80,7 +111,13 @@ async function boot() {
     hitstopScale: 1,
     mouseGround: new THREE.Vector3(),
     state: 'title',
-    settings: { quality: CONFIG.defaultQuality, showFps: false },
+    settings: {
+      // Dev (localhost) starts LOW so a laptop session stays cool; the release build starts HIGH.
+      // ?quality=high / ?quality=low opts into either at any time.
+      quality: qualityParam ?? (devHost ? 0 : CONFIG.defaultQuality),
+      fpsCap: fpsParam ?? CONFIG.render.defaultFpsCap,
+      showFps: false,
+    },
     /** Freeze-frame on impacts: time runs at `scale` for `seconds` of real time. */
     hitstop(seconds, scale = 0.04) {
       this.hitstopTimer = Math.max(this.hitstopTimer, seconds);
@@ -200,12 +237,27 @@ async function boot() {
 
   // --- loop
   let last = performance.now();
+  let lastTick = last;
+  let acc = 0;
   let fpsAcc = 0, fpsFrames = 0;
   game.fps = 0;
   const frame = (now) => {
     requestAnimationFrame(frame);
-    const realDt = Math.min(0.05, (now - last) / 1000);
+    const cap = Number(game.settings.fpsCap) || 0;
+    const dtMs = Math.min(100, now - last);
     last = now;
+    acc += dtMs;
+    const interval = cap > 0 ? 1000 / cap : 0;
+    // Accumulate display refreshes until a cap interval is due: 60 on a 120 Hz panel ticks every
+    // other frame, 30 every fourth. The accumulator only schedules; the simulation dt comes from
+    // the last TICK, so a delayed frame cannot inflate it. 0 = every display refresh.
+    if (interval > 0 && acc + 0.2 < interval) return;
+    const realDt = Math.min(0.05, (now - lastTick) / 1000);
+    lastTick = now;
+    if (interval > 0) {
+      acc = Math.max(0, acc - interval);
+      if (acc > interval) acc %= interval; // a boot stall / background gap is not banked
+    } else acc = 0;
     fpsAcc += realDt;
     fpsFrames++;
     if (fpsAcc > 0.5) {
