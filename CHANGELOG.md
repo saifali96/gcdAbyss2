@@ -4,7 +4,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 versioning: [SemVer](https://semver.org/) (0.x = pre-alpha, anything may change).
 
 ## [Unreleased]
-Three pieces of work since 0.4.0:
+Five pieces of work since 0.4.0:
 - **The lean reference match** (2026-11-09): the hero matches the owner's six-view ASCII turnaround
   and single-figure image, from the back and rear three-quarter views as much as the front: a lean
   swordsman with spiky pointed hair, a flared collar, a shaped back, a spiked shoulder stack, two
@@ -16,6 +16,12 @@ Three pieces of work since 0.4.0:
 - **The reference match** (2026-11-08, PR #4): the wyrm and the hero look like the owner's two
   reference images (a red-black ASCII dragon and the "Shadow Swordsman" line art) and move better.
   That work left gameplay as it was (attack timings, hitboxes, damage and parry windows).
+- **The platform world** (2026-11-03): a variable-height jump, height-aware platforms and pits, and
+  a standalone `?platform` traversal world (`The Broken Steps`) with checkpoints and fall recovery.
+  Space is jump; the dodge moves to C.
+- **The moonlit pond** (2026-11-03): a reflective, wadeable pond with an organic shoreline and
+  carved boulders in the boss arena, resampled into ASCII water glyphs with a NASA moon and a
+  player-driven wake.
 
 ### Added
 - **Lab model viewer, look-dev tools:** the reference sheet's angles (3/4 and rear 3/4 on the hero's

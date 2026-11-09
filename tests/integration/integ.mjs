@@ -1255,7 +1255,7 @@ async function scenarioPlunge() {
   settle(G);
   place(G, 6);
   input.axis = { x: 1, y: 0 };
-  input.tap('Space');
+  input.tap('KeyC');
   G.tick(DT);
   G.tick(DT);
   input.axis = { x: 0, y: 0 };
@@ -1277,7 +1277,7 @@ async function scenarioPlunge() {
     p.debug.teleport(x, z);
   }
   input.axis = { x: 0, y: 1 };
-  input.tap('Space');
+  input.tap('KeyC');
   G.tick(DT);
   input.axis = { x: 0, y: 0 };
   const posF = p.position.clone();
@@ -1290,7 +1290,7 @@ async function scenarioPlunge() {
   place(G, 6);
   const mob = { position: new THREE.Vector3(p.position.x + 3, 0, p.position.z), yaw: -Math.PI / 2 };
   input.axis = { x: 1, y: 0 };
-  input.tap('Space');
+  input.tap('KeyC');
   G.tick(DT);
   input.axis = { x: 0, y: 0 };
   const r4 = p.takeHit({ damage: 20, tell: TELL.RED, attack: 'slash', attacker: mob, knockback: 2 });
@@ -1719,7 +1719,7 @@ async function scenarioFire() {
       if (rollAt !== null && !rolled && game.time - t0 >= delay - rollAt - 1e-6) {
         rolled = true;
         input.axis = axis;
-        input.tap('Space');
+        input.tap('KeyC');
       }
       G.tick(DT);
     }
@@ -1751,7 +1751,7 @@ async function scenarioFire() {
   let rollTicks = 0, rollFrames = 0;
   for (let k = 0; k < 2; k++) {
     input.axis = { x: 0, y: k ? -1 : 1 };
-    input.tap('Space');
+    input.tap('KeyC');
     for (let i = 0; i < Math.round(0.6 / DT); i++) {
       const n0 = G.hits.length;
       G.tick(DT);
@@ -2041,7 +2041,7 @@ async function scenarioHeroLook() {
   }
   input.axis = { x: 0, y: 1 };
   go(0.3);
-  input.tap('Space');
+  input.tap('KeyC');
   go(0.9);
   input.axis = { x: 0, y: 0 };
   go(0.5);

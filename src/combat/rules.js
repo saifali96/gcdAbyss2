@@ -53,7 +53,7 @@ export const DEFENSE = Object.freeze({
   blockReduction: { normal: 0.8, blue: 0.5 }, // fraction of damage removed while blocking
   blockMoveSpeed: 0.45, // movement multiplier while holding block
   blockPushback: { normal: 0.6, blue: 1.6 }, // meters slid back on a blocked hit
-  // --- dodge: Space
+  // --- dodge: C
   perfectDodgeWindow: 0.2, // s between the dodge start and the impact for a perfect dodge
   // --- Ghostep: reward for a perfect dodge (any tell): slow-mo + the crit window. Against an attacker
   // that offers a plunge (plungePoint / onPlunge: the wyrm) it becomes the plunge below; against any
