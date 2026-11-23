@@ -454,7 +454,7 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` planned
   - [ ] More moments in the long strings (a marked blow mid-string ends it: tune which)
   - [ ] Training catalogue entries and Lab chips for the new moves
 
-## M1.43 — Attack sounds: cues only for blue / red, blows that sound like their weapon (2026-11-22, `audio/attack-sounds`, ADR-151)
+## M1.64 — Attack sounds: cues only for blue / red, blows that sound like their weapon (2026-11-22, `audio/attack-sounds`, ADR-154)
 - [x] No cue on a white blow; a recorded warning and timing sound for blue and red
 - [x] A blow sound per weapon (sword cut / heavy / thrust / draw, fist light / heavy), timed to the impact
 - [x] The wyrm's claws and tail, the hero's sword on the same takes
