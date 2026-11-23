@@ -5,6 +5,46 @@ verification, open issues / next steps. Keep entries short; link commits/PRs whe
 
 ---
 
+## 2026-11-23 — Session 80: attack sounds (planned by Fable, built by Opus agents, picked by ear)
+
+**What changed.** The owner: the blue / red attack sounds were tacky, and the warning should be more
+natural instead of making the player rely on sound for everything: a cue only for red and blue attacks,
+and every other attack the natural sound of the weapon (a sword boss's blade, a fist fighter's fist).
+Their answers before the work: keep both blue / red sounds (the warning at the windup and the timing
+sound), in-world sounds, new sounds for the sword bosses, the bare-handed bosses, the wyrm and the hero's
+own sword, an audition page first and then a listen in a real fight.
+- Cues (audio.js): `combat:tell` plays `cue-blue` / `cue-red` (+ the music dip) only for blue / red /
+  black; `combat:flash` plays `time-blue` / `time-red` only for those; a normal tell or flash is silent.
+  Hazards and bullets keep their cues exactly. Until a recording loads the synth recipes play, so a blue
+  or red blow is never silent.
+- Blows: the duelist engine emits `dragon:attack` once per real blow (no feint, cast, pure throw, burst
+  or phase change), 0.3 s before its impact and never before its glint (`duelist/attackSound.js`
+  classifies weapon / weight / shape from the beat data; `weapon` declared once in each boss's tuning; a
+  fox's paper self sends the same at its glint). The audio plays `sword-light / -heavy / -thrust / -draw`
+  or `fist-light / -heavy` with the clip's `peak_ms` lined up on the impact, spatialised on the sfx bus;
+  the wyrm's swipe plays `beast-claw` / `beast-tail` by name; the hero's swing the sword slots pitched up.
+- `samples.js` / `sampleList.js` (slots as data) / `sampleFiles.js` (generated): the one-shot runtime cut
+  down from the closed PR #55 (its own LCG: no Math.random draws, the seeded sims stay put).
+- `scripts/audio/build-sfx.py`: the picks + the sourcing manifest -> `assets/audio/sfx/*.mp3`
+  (23 files, about 90 KB), `sampleFiles.js` and the credits table. `?sfx=old` and a Lab row: as before.
+- Sourcing: 98 CC0 candidates from 25 OpenGameArt pages, licences checked per page and per pack; an
+  audition page (https://claude.ai/artifact/VYVdpfmycGiZeTecunB2Gb) with today's synth as a reference row
+  and a "hear it in a fight" sequence. The owner picked 11 of 12 slots; for the blue timing sound they
+  said none of these, so a second round (six short strikes from the same sword recordings as their blue
+  warning, as their red pair is one drum long and short) went up on the page.
+
+**Measured / verified.** In the dev server (Ash Disciple, AI on, 20 s): 12 normal tells and flashes
+played no cue; 4 blue and 7 red tells played the recordings; 22 blows played 22 blow sounds (sword light
+12, heavy 5, thrust 3, a kick on fist-heavy 2); the hero's cuts drew sword-light. All 23 files load.
+Nobody but the owner can hear them: levels in the mix are not checked by ear.
+
+**Tests.** duel `sfx` and integ `sfx` scenarios added. A full run on the branch had 3 failures in seeded
+pace / count checks (fox PHASE: five selves; integ LAB: fireBrand one flash per tell; integ PRESSURE:
+seed 1337 phase 2 at 46.8 cues a minute, under 48): each passes alone, on the branch and on main.
+
+**Next.** The owner's pick of the blue timing sound; their listen in a fight on the PR's preview (and on
+the phone); the mix (cue and blow levels against the music) by their ear.
+
 ## 2026-11-23 — CI in four parallel jobs; docs-only PRs skip the tests (ADR-153)
 
 **Owner**, after asking why every PR's check takes ~12 minutes when their other games deployed at once:
