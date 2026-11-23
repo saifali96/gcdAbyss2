@@ -182,14 +182,20 @@ export class FoxClones {
     if (!p || !Number.isFinite(p.x + p.z) || d.mode === 'dying' || d.mode === 'dead' || d.mode === 'sleep') return 0;
     let made = 0;
     const want = Math.min(Math.max(0, n | 0), this.cap() - this.live);
+    // the hero at the rim, past his ground (the terrace is wider than his bound): the ring round the
+    // hero is mostly off it, too little room for the cap (2026-11-22: 2 of 5 selves at the phase-3
+    // change, the hero 2.7 m past the bound). A self that finds no spot there tries a ring round the
+    // hero's point pulled in, a ring's width inside the bound
+    const pr = Math.hypot(p.x, p.z), inner = Math.max(0, d.bound - T.ring[0]), pk = pr > inner ? inner / pr : 1;
     for (let k = 0; k < want; k++) {
       const c = this.list.find((x) => !x.alive);
       if (!c) break;
       let ok = false, x = 0, z = 0;
-      for (let tries = 0; tries < 14 && !ok; tries++) {
+      for (let tries = 0; tries < 28 && !ok; tries++) {
         const a = this._g() * Math.PI * 2, r = T.ring[0] + (T.ring[1] - T.ring[0]) * this._g();
-        x = p.x + Math.sin(a) * r;
-        z = p.z + Math.cos(a) * r;
+        const q = tries < 14 ? 1 : pk;
+        x = p.x * q + Math.sin(a) * r;
+        z = p.z * q + Math.cos(a) * r;
         if (!d.standable(x, z)) continue;
         if (Math.hypot(x - d.position.x, z - d.position.z) < T.apart) continue;
         ok = true;
