@@ -42,6 +42,18 @@ Nobody but the owner can hear them: levels in the mix are not checked by ear.
 pace / count checks (fox PHASE: five selves; integ LAB: fireBrand one flash per tell; integ PRESSURE:
 seed 1337 phase 2 at 46.8 cues a minute, under 48): each passes alone, on the branch and on main.
 
+**The seeded checks.** Untouched main plus only the random-stream commit failed exactly the same checks with
+the same numbers, so no fighter had changed: the fights rolled a different sequence. Two were real edge
+cases the new sequence exposed, fixed in the game: the wyrm's throw lunge (`terrainAttacks.js`, a tree
+at its feet: it backed off at 6 m/s while the plan reckoned 24, came to the bite too close and aborted
+after its red tell; the lunge now waits up to `jaws.backMax` 0.8 s) and the fox's selves (`clones.js`
+`spawn`: the hero 2.7 m past the fox's bound, the ring round him mostly off his ground; a second ring of
+tries pulled in). Two were test bands: PRESSURE's per-phase cue-rate floor now holds over the mean of
+its three seeds (seed 1337 P2 read 46.8: a different mix of draws); BREACH's standoff band now counts
+where the wyrm's share of the gap ends (main itself failed the old +6 m band on 2 of 5 seeds), and its
+reset check reads the wall at `world.restore()`. Full `npm test`: 16 of 16. Open: BREACH's 60 % cue-rate
+condition would fail on seed 2026 (and on main's 1337); only 4242 runs.
+
 **Next.** The owner's pick of the blue timing sound; their listen in a fight on the PR's preview (and on
 the phone); the mix (cue and blow levels against the music) by their ear.
 

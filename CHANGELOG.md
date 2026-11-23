@@ -17,7 +17,12 @@ Sixty-nine pieces of work since 0.4.0:
   sound, and two boss blows never start within 0.09 s. All recorded, CC0 from OpenGameArt, picked by the
   owner by ear on an audition page (credits in `assets/audio/CREDITS.md`). `?sfx=old` (and the Lab's sfx
   row) brings back the sounds before, exactly. The duelist engine announces each real blow with
-  `dragon:attack {name, weapon, weight, shape, tell, impactIn, x, z}`.
+  `dragon:attack {name, weapon, weight, shape, tell, impactIn, x, z}`. *Fixed* (found when the sounds
+  stopped drawing from the fights' random numbers): the Cinder Wyrm could pick a tree at its very feet
+  for a throw, back off too slowly, then call the throw off after its red warning (a warning with no
+  blow); the lunge now waits for the back-off. Wen Yao's paper selves could not all appear when the hero
+  stood past the fox's ground at the terrace rim (2 of 5 at the phase-3 change); they now find room
+  nearer the middle.
 - **The grove's bamboo falls to every stroke** (2026-11-22, ADR-151). *Changed:* in the Windless
   Grove one swing of the sword (or one blow of his) cuts a bamboo stalk clean through where the blade
   passed, and its top slides off the cut at once and crashes over in a burst of leaves (it took two
