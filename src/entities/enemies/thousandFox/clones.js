@@ -4,6 +4,7 @@ import { buildHero, setHeroGlyphScale, installLean } from '../../player/model.js
 import { HeroAnimator } from '../../player/anim.js';
 import { batchRigid } from '../../../render/rigidBatch.js';
 import { perPhase } from '../duelist/realise.js';
+import { beatSound } from '../duelist/attackSound.js';
 
 // The paper selves (ADR-147): Wen Yao's own extra bodies, as the Starless Lord's spells are his own
 // things (starlessLord/spells.js). The game still has ONE boss: this is a fixed pool owned by the fox
@@ -53,6 +54,7 @@ export class FoxClones {
     this._flash = { source: 'dragon', attack: 'paperCut', tell: TELL.NORMAL, x: 0, y: 0, z: 0, perilous: false, flare: false };
     this._tell = { source: 'dragon', attack: 'paperCut', tell: TELL.NORMAL, impactIn: 0.5, x: 0, z: 0, flare: false };
     this._ev = { kind: 'spawn', x: 0, z: 0, by: '' };
+    this._atk = { name: 'paperCut', weapon: 'fist', weight: 'light', shape: 'cut', tell: TELL.NORMAL, impactIn: 0, x: 0, z: 0, clone: true };
     this._from = { x: 0, z: 0 };
     this._extra = { around: true };
     this._v = d._v.clone();
@@ -592,6 +594,18 @@ export class FoxClones {
       f.z = tip.z;
       d.emit('combat:flash', f);
       d.fx.tellFlash(TELL.NORMAL, tip.x, tip.y, tip.z, 1, false);
+      // its blow through the air, as his own (duelist/attackSound.js: dragon:attack at the glint)
+      const snd = beatSound(d.T.weapon, this._cut?.beats?.[0]?.def);
+      if (snd) {
+        const e = this._atk;
+        e.weapon = snd.weapon;
+        e.weight = snd.weight;
+        e.shape = snd.shape;
+        e.impactIn = Math.max(0, left);
+        e.x = c.x;
+        e.z = c.z;
+        d.emit('dragon:attack', e);
+      }
     }
     if (left > 0) return;
     // the impact: one result (the hero inside its reach), then its follow-through
